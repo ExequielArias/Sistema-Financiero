@@ -17,8 +17,7 @@
                 </p>
             </div>
 
-            <button (click)="openModal()"
-                class="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 px-5 py-2 rounded-lg font-medium text-white">
+            <button (click)="openModal()" class="btn-accent flex items-center gap-2 px-5 py-2 rounded-lg">
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -27,7 +26,7 @@
 
                 </svg>
 
-                Agregar Ingreso
+                <span>Agregar Ingreso</span>
 
             </button>
 
@@ -37,16 +36,15 @@
 
         <div *ngIf="ingresos.length > 0" class="bg-[#0b0b0d] border border-gray-800 rounded-xl overflow-hidden">
 
-            <div *ngFor="let income of ingresos"
-                class="flex justify-between items-center px-6 py-4 border-b border-gray-800">
-
+            <div *ngFor="let ingreso of ingresos"
+                class="flex justify-between items-center px-6 py-4 border-b border-gray-800 hover:bg-[#111]">
                 <div>
-                    <p class="font-medium text-white">{{income.source}}</p>
-                    <p class="text-sm text-gray-400">{{income.date}}</p>
+                    <p class="font-medium text-white">{{ingreso.fuente}}</p>
+                    <p class="text-sm text-gray-400">{{ingreso.fecha | date: 'dd-MM-yyyy'}}</p>
                 </div>
 
                 <span class="text-green-400 font-semibold">
-                    +${{income.amount}}
+                    + {{ ingreso.monto | currency:moneda }}
                 </span>
 
             </div>
@@ -108,11 +106,10 @@
                         class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
 
                         <option value="">Seleccionar categoría</option>
-                        <option value="Salario">Salario</option>
-                        <option value="Freelance">Freelance</option>
-                        <option value="Ventas">Ventas</option>
-                        <option value="Inversiones">Inversiones</option>
-                        <option value="Otros">Otros</option>
+
+                        <option *ngFor="let c of categorias" [value]="c.nombre">
+                            {{ c.nombre }}
+                        </option>
 
                     </select>
                 </div>
@@ -144,7 +141,7 @@
 
                     </button>
 
-                    <button type="submit" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded-lg">
+                    <button type="submit" class="btn-accent px-5 py-2 rounded-lg">
 
                         Guardar
 

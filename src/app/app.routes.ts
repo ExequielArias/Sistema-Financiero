@@ -3,6 +3,8 @@ import { Login } from './auth/login/login';
 import { Dashboard } from './dashboard/dashboard';
 import { Ingresos } from './ingresos/ingresos';
 import { Gastos } from './gastos/gastos';
+import { Categorias } from './categorias/categorias';
+import { Ajustes } from './ajustes/ajustes';
 
 export const routes: Routes = [
 
@@ -28,6 +30,14 @@ export const routes: Routes = [
   {
     path: 'gastos',
     component: Gastos
+  },
+  {
+    path: 'categorias',
+    component: Categorias
+  },
+  {
+    path: 'ajustes',
+    component: Ajustes
   }
 
 ];
