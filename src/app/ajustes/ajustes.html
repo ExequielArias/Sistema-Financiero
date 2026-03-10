@@ -1,0 +1,119 @@
+<div class="flex h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
+
+    <app-sidebar></app-sidebar>
+
+    <main class="flex-1 p-8">
+
+        <!-- HEADER -->
+
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold">Ajustes</h1>
+            <p class="text-gray-400 mt-1">
+                Gestiona tu cuenta y preferencias de visualización.
+            </p>
+        </div>
+
+
+        <!-- PERFIL -->
+
+        <div class="bg-[#0b0b0d] border border-gray-800 rounded-xl p-6 mb-6">
+
+            <h2 class="text-lg font-semibold mb-2">Perfil</h2>
+            <p class="text-gray-400 text-sm mb-4">
+                Tu nombre visible en la barra lateral.
+            </p>
+
+            <label class="text-sm text-gray-400">Nombre de usuario</label>
+
+            <input type="text" [(ngModel)]="ajustes.nombre"
+                class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
+
+        </div>
+
+
+        <!-- MONEDA -->
+
+        <div class="bg-[#0b0b0d] border border-gray-800 rounded-xl p-6 mb-6">
+
+            <h2 class="text-lg font-semibold mb-2">Moneda</h2>
+
+            <p class="text-gray-400 text-sm mb-4">
+                La moneda utilizada para mostrar todos los valores monetarios.
+            </p>
+
+            <select [(ngModel)]="ajustes.moneda" class="bg-black border border-gray-700 rounded-lg px-3 py-2">
+
+                <option value="USD">USD</option>
+                <option value="ARS">ARS</option>
+                <option value="EUR">EUR</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- APARIENCIA -->
+
+        <div class="bg-[#0b0b0d] border border-gray-800 rounded-xl p-6 mb-6">
+
+            <h2 class="text-lg font-semibold mb-2">Apariencia</h2>
+
+            <p class="text-gray-400 text-sm mb-6">
+                Personaliza tu color de acento y esquema de colores.
+            </p>
+
+
+            <!-- TEMA -->
+
+            <label class="text-sm text-gray-400">Tema</label>
+
+            <div class="flex gap-4 mt-2 mb-6">
+
+                <button (click)="setTema('claro')" [class.border-accent]="ajustes.tema === 'claro'"
+                    class="flex-1 border-2 border-gray-700 rounded-lg py-2">
+
+                    Claro
+
+                </button>
+
+                <button (click)="setTema('oscuro')" [class.border-accent]="ajustes.tema === 'oscuro'"
+                    class="flex-1 border-2 border-gray-700 rounded-lg py-2">
+
+                    Oscuro
+
+                </button>
+
+            </div>
+
+
+            <!-- COLOR -->
+
+            <label class="text-sm text-gray-400 block mb-2">
+                Color de acento
+            </label>
+
+            <div class="flex gap-3 mb-3">
+
+                <div *ngFor="let color of colores" (click)="setColor(color)"
+                    class="w-8 h-8 rounded-full cursor-pointer border-2" [style.background]="color"
+                    [class.border-white]="ajustes.color===color">
+                </div>
+
+            </div>
+
+            <p class="text-xs text-gray-400">
+                Seleccionado: {{ajustes.color}}
+            </p>
+
+        </div>
+
+
+        <!-- BOTÓN GUARDAR -->
+
+        <button (click)="guardarCambios()" class="px-4 py-2 rounded-lg btn-accent">
+            Guardar
+        </button>
+
+    </main>
+
+</div>

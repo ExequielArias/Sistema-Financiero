@@ -1,3 +1,38 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+:root {
+    --accent-color: #6366f1;
+    --accent-color-hover: #4f46e5;
+}
+
+/* BOTONES */
+
+.btn-accent {
+    background: var(--accent-color);
+    color: white;
+    transition: 0.2s;
+}
+
+.btn-accent:hover {
+    background: var(--accent-color-hover);
+}
+
+/* TEXTO */
+
+.text-accent {
+    color: var(--accent-color);
+}
+
+/* BORDES */
+
+.border-accent {
+    border-color: var(--accent-color);
+}
+
+/* BACKGROUND */
+
+.bg-accent {
+    background: var(--accent-color);
+}
