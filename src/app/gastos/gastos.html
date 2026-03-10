@@ -1,0 +1,161 @@
+<div class="flex h-screen bg-black text-gray-200">
+
+    <app-sidebar></app-sidebar>
+
+    <main class="flex-1 p-8">
+
+        <!-- Header -->
+        <div class="flex items-start justify-between mb-8">
+
+            <div>
+                <h1 class="text-3xl font-bold text-white">Gastos</h1>
+                <p class="text-gray-400 mt-1">
+                    Total:
+                    <span class="text-white font-semibold">
+                        ${{ totalGastos }}
+                    </span>
+                </p>
+            </div>
+
+            <button (click)="openModal()"
+                class="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 px-5 py-2 rounded-lg font-medium text-white">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+
+                </svg>
+
+                Agregar Consumo
+
+            </button>
+
+        </div>
+
+        <!-- LISTA DE GASTOS -->
+
+        <div *ngIf="gastos.length > 0" class="bg-[#0b0b0d] border border-gray-800 rounded-xl overflow-hidden">
+
+            <div *ngFor="let expense of gastos"
+                class="flex justify-between items-center px-6 py-4 border-b border-gray-800">
+
+                <div>
+                    <p class="font-medium text-white">{{expense.source}}</p>
+                    <p class="text-sm text-gray-400">{{expense.date}}</p>
+                </div>
+
+                <span class="text-red-400 font-semibold">
+                    -${{expense.amount}}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ESTADO VACÍO -->
+
+        <div *ngIf="gastos.length === 0"
+            class="bg-[#0b0b0d] border border-gray-800 rounded-2xl h-[320px] flex flex-col items-center justify-center text-center">
+
+            <p class="text-gray-400 mb-6">
+                Sin transacciones de gasto aun.
+            </p>
+
+            <button (click)="openModal()"
+                class="px-5 py-2 rounded-lg bg-gray-900 border border-gray-700 text-gray-300 hover:bg-gray-800">
+
+                Agrega tu primer gasto
+
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL -->
+
+    <div *ngIf="abrirModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+
+        <div class="bg-[#0b0b0d] border border-gray-800 rounded-xl p-6 w-[420px]">
+
+            <h2 class="text-xl font-semibold mb-6">
+                Agregar Ingreso
+            </h2>
+
+            <form (ngSubmit)="agregarGasto()" class="space-y-4">
+
+                <!-- Monto -->
+                <div>
+                    <label class="text-sm text-gray-400">Monto</label>
+                    <input type="number" [(ngModel)]="nuevoGasto.monto" name="amount" required
+                        class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
+                </div>
+
+                <!-- Fuente -->
+                <div>
+                    <label class="text-sm text-gray-400">Fuente</label>
+                    <input type="text" [(ngModel)]="nuevoGasto.fuente" name="source" required
+                        class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
+                </div>
+
+                <!-- Categoría -->
+                <div>
+                    <label class="text-sm text-gray-400">Categoría</label>
+
+                    <select [(ngModel)]="nuevoGasto.categoria" name="category" required
+                        class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
+
+                        <option value="">Seleccionar categoría</option>
+                        <option value="Salario">Salario</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Ventas">Ventas</option>
+                        <option value="Inversiones">Inversiones</option>
+                        <option value="Otros">Otros</option>
+
+                    </select>
+                </div>
+
+                <!-- Fecha -->
+                <div>
+                    <label class="text-sm text-gray-400">Fecha</label>
+                    <input type="date" [(ngModel)]="nuevoGasto.fecha" name="date" required
+                        class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
+                </div>
+
+                <!-- Descripción -->
+                <div>
+                    <label class="text-sm text-gray-400">Descripción</label>
+
+                    <textarea [(ngModel)]="nuevoGasto.descripcion" name="description" rows="3"
+                        class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2 resize-none"
+                        placeholder="Opcional">
+                </textarea>
+                </div>
+
+                <!-- Botones -->
+                <div class="flex justify-end gap-3 pt-4">
+
+                    <button type="button" (click)="cerrarModal()"
+                        class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded-lg">
+
+                        Guardar
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
