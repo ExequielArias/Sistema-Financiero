@@ -18,7 +18,7 @@ export class SettingsService {
 
     private settingsSubject = new BehaviorSubject<AppSettings>({
         nombre: 'Exequiel Arias',
-        moneda: 'USD',
+        moneda: 'ARS',
         tema: 'oscuro',
         color: '#6366f1'
     });
