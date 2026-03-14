@@ -20,9 +20,9 @@ export class Categorias {
   categorias: Categoria[] = [];
 
   constructor(private categoriaService: CategoriaService) {
-
-    this.categorias = this.categoriaService.obtenerCategorias();
-
+    this.categoriaService.categorias$.subscribe(categorias => {
+      this.categorias = categorias;
+    });
   }
 
   categoriaActual = {
@@ -52,37 +52,33 @@ export class Categorias {
 
   }
 
-  guardarCategoria() {
+  async guardarCategoria() {
 
     if (this.modoEdicion && this.indiceEditar !== null) {
 
       const categoria = this.categorias[this.indiceEditar];
 
-      this.categoriaService.editarCategoria(
+      await this.categoriaService.editarCategoria(
         categoria.id,
         this.categoriaActual.nombre
       );
 
     } else {
 
-      this.categoriaService.agregarCategoria(
+      await this.categoriaService.agregarCategoria(
         this.categoriaActual.nombre
       );
 
     }
 
-    this.categorias = this.categoriaService.obtenerCategorias();
-
     this.cerrarModal();
   }
 
-  eliminarCategoria(index: number) {
+  async eliminarCategoria(index: number) {
 
     const categoria = this.categorias[index];
 
-    this.categoriaService.eliminarCategoria(categoria.id);
-
-    this.categorias = this.categoriaService.obtenerCategorias();
+    await this.categoriaService.eliminarCategoria(categoria.id);
 
   }
 

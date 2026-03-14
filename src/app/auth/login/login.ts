@@ -1,19 +1,20 @@
-import { Component, signal, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgIf, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [RouterOutlet, ReactiveFormsModule, NgIf, NgClass],
+  imports: [ReactiveFormsModule, NgIf, NgClass],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login {
+export class Login implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private authService = inject(AuthService);
 
   protected readonly title = signal('Sistema Financiero');
 
@@ -30,41 +31,69 @@ export class Login {
     password: ['', [Validators.required, Validators.minLength(6)]]
   });
 
-  mockUser = {
-    email: 'admin@test.com',
-    password: '123456'
-  };
+  loading = signal(false);
+  errorMessage = signal('');
+  showPassword = signal(false);
 
-  login() {
-
-    if (this.loginForm.invalid) return;
-
-    const { email, password } = this.loginForm.value;
-
-    if (email === this.mockUser.email && password === this.mockUser.password) {
-
-      alert('Login correcto');
-
-      this.router.navigate(['/dashboard']);
-
-    } else {
-
-      alert('Credenciales incorrectas');
-
-    }
-
+  ngOnInit() {
+    // Redirect if already authenticated
+    this.authService.user$.subscribe(user => {
+      if (user) {
+        this.router.navigate(['/dashboard']);
+      }
+    });
   }
 
-  register() {
+  async login() {
+    if (this.loginForm.invalid) return;
 
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    try {
+      const { email, password } = this.loginForm.value;
+      await this.authService.signIn(email!, password!);
+      this.router.navigate(['/dashboard']);
+    } catch (error: any) {
+      console.error('Login error:', error);
+      // Mostrar mensaje específico del error
+      if (error.message.includes('Email not confirmed')) {
+        this.errorMessage.set('Email no confirmado. Revisa tu bandeja de entrada y confirma tu cuenta.');
+      } else if (error.message.includes('Invalid login credentials')) {
+        this.errorMessage.set('Credenciales inválidas. Verifica tu email y contraseña.');
+      } else {
+        this.errorMessage.set(error.message || 'Error al iniciar sesión');
+      }
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async register() {
     if (this.registerForm.invalid) return;
 
-    console.log('Usuario registrado', this.registerForm.value);
+    this.loading.set(true);
+    this.errorMessage.set('');
 
-    alert('Usuario registrado correctamente');
+    try {
+      const { email, password, name } = this.registerForm.value;
+      await this.authService.signUp(email!, password!, name || undefined);
+      this.errorMessage.set('Usuario registrado. Revisa tu email para verificar la cuenta.');
+      this.mode.set('login');
+      this.registerForm.reset();
+    } catch (error: any) {
+      this.errorMessage.set(error.message || 'Error al registrarse');
+    } finally {
+      this.loading.set(false);
+    }
+  }
 
-    this.mode.set('login');
+  toggleMode() {
+    this.mode.update(m => m === 'login' ? 'register' : 'login');
+    this.errorMessage.set('');
+  }
 
-    this.registerForm.reset();
+  togglePassword() {
+    this.showPassword.update(show => !show);
   }
 }

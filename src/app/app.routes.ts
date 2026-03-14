@@ -5,6 +5,7 @@ import { Ingresos } from './ingresos/ingresos';
 import { Gastos } from './gastos/gastos';
 import { Categorias } from './categorias/categorias';
 import { Ajustes } from './ajustes/ajustes';
+import { AuthGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
 
@@ -21,23 +22,28 @@ export const routes: Routes = [
 
   {
     path: 'dashboard',
-    component: Dashboard
+    component: Dashboard,
+    canActivate: [AuthGuard]
   },
   {
     path: 'ingresos',
-    component: Ingresos
+    component: Ingresos,
+    canActivate: [AuthGuard]
   },
   {
     path: 'gastos',
-    component: Gastos
+    component: Gastos,
+    canActivate: [AuthGuard]
   },
   {
     path: 'categorias',
-    component: Categorias
+    component: Categorias,
+    canActivate: [AuthGuard]
   },
   {
     path: 'ajustes',
-    component: Ajustes
+    component: Ajustes,
+    canActivate: [AuthGuard]
   }
 
 ];
