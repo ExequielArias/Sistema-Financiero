@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SettingsService } from '../../services/ajustes.service';
+import { AuthService, User } from '../../services/auth.service';
 import { Router } from '@angular/router';
 
 @Component({
@@ -10,29 +11,35 @@ import { Router } from '@angular/router';
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
-export class Sidebar {
+export class Sidebar implements OnInit {
   nombre = '';
   moneda = '';
+  user: User | null = null;
 
-  constructor(private settingsService: SettingsService, private router: Router) {
+  constructor(private settingsService: SettingsService, private authService: AuthService, private router: Router) {}
 
-    this.settingsService.settings$.subscribe(settings => {
-
-      this.nombre = settings.nombre;
-      this.moneda = settings.moneda;
-
+  ngOnInit() {
+    this.authService.user$.subscribe(user => {
+      this.user = user;
+      // Load settings when user changes
+      if (user) {
+        this.settingsService.settings$.subscribe(settings => {
+          this.nombre = settings.nombre || user.email || 'Usuario';
+          this.moneda = settings.moneda;
+        });
+      } else {
+        this.nombre = 'Usuario';
+        this.moneda = 'ARS';
+      }
     });
-
   }
 
-  logout() {
-
-    // borrar sesión
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
-
-    // redirigir al login
-    this.router.navigate(['/login']);
-
+  async logout() {
+    try {
+      await this.authService.signOut();
+      this.router.navigate(['/login']);
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
   }
 }

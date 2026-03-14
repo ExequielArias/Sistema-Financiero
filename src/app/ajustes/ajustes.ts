@@ -17,9 +17,9 @@ export class Ajustes {
   ajustes!: AppSettings;
 
   constructor(private ajustesService: SettingsService) {
-
-    this.ajustes = this.ajustesService.getSettings();
-
+    this.ajustesService.settings$.subscribe(settings => {
+      this.ajustes = { ...settings };
+    });
   }
 
   colores = [
@@ -49,10 +49,8 @@ export class Ajustes {
 
   }
 
-  guardarCambios() {
-
-    this.ajustesService.updateSettings(this.ajustes);
-
+  async guardarCambios() {
+    await this.ajustesService.updateSettings(this.ajustes);
   }
 
 }

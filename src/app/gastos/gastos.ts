@@ -4,8 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { DatePipe } from '@angular/common';
 import { CategoriaService, Categoria } from '../services/categoria.service';
+import { GastosService, Gasto } from '../services/gastos.service';
 import { OnInit } from '@angular/core';
 import { SettingsService } from '../services/ajustes.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-gastos',
@@ -16,12 +18,12 @@ import { SettingsService } from '../services/ajustes.service';
 export class Gastos implements OnInit {
   abrirModal = false;
 
-  gastos: any[] = [];
+  gastos: Gasto[] = [];
 
   nuevoGasto = {
     monto: '',
     fuente: '',
-    categoria: '',
+    categoria_id: 0,
     fecha: '',
     descripcion: ''
   };
@@ -30,23 +32,29 @@ export class Gastos implements OnInit {
 
   moneda = '';
 
-  constructor(private categoriaService: CategoriaService, private settingsService: SettingsService) {
-
+  constructor(
+    private categoriaService: CategoriaService,
+    private gastosService: GastosService,
+    private settingsService: SettingsService,
+    private authService: AuthService
+  ) {
     this.settingsService.settings$.subscribe(settings => {
-
       this.moneda = settings.moneda;
+    });
 
+    this.gastosService.gastos$.subscribe(gastos => {
+      this.gastos = gastos;
     });
   }
 
   ngOnInit() {
-
-    this.categorias = this.categoriaService.obtenerCategorias();
-
+    this.categoriaService.categorias$.subscribe(categorias => {
+      this.categorias = categorias;
+    });
   }
 
   get totalGastos() {
-    return this.gastos.reduce((sum, expense) => sum + Number(expense.monto), 0);
+    return this.gastosService.totalGastos;
   }
 
   openModal() {
@@ -57,20 +65,34 @@ export class Gastos implements OnInit {
     this.abrirModal = false;
   }
 
-  agregarGasto() {
+  getCategoriaNombre(id: number): string {
+    const categoria = this.categorias.find(c => c.id === id);
+    return categoria ? categoria.nombre : 'Desconocida';
+  }
 
-    this.gastos.unshift({
-      ...this.nuevoGasto
-    });
+  async agregarGasto() {
+    if (this.nuevoGasto.monto && this.nuevoGasto.fuente && this.nuevoGasto.categoria_id && this.nuevoGasto.fecha) {
+      const user = this.authService.getCurrentUser();
+      if (!user) return;
 
-    this.nuevoGasto = {
-      monto: '',
-      fuente: '',
-      categoria: '',
-      fecha: '',
-      descripcion: ''
-    };
+      await this.gastosService.agregarGasto({
+        monto: Number(this.nuevoGasto.monto),
+        fuente: this.nuevoGasto.fuente,
+        categoria_id: this.nuevoGasto.categoria_id,
+        fecha: this.nuevoGasto.fecha,
+        descripcion: this.nuevoGasto.descripcion,
+        user_id: user.id
+      });
 
-    this.cerrarModal();
+      this.nuevoGasto = {
+        monto: '',
+        fuente: '',
+        categoria_id: 0,
+        fecha: '',
+        descripcion: ''
+      };
+
+      this.cerrarModal();
+    }
   }
 }

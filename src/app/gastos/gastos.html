@@ -41,7 +41,7 @@
 
                 <div>
                     <p class="font-medium text-white">{{gasto.fuente}}</p>
-                    <p class="text-sm text-gray-400">{{gasto.fecha | date: 'dd-MM-yyyy'}}</p>
+                    <p class="text-sm text-gray-400">{{gasto.fecha | date: 'dd-MM-yyyy'}} - {{ getCategoriaNombre(gasto.categoria_id) }}</p>
                 </div>
 
                 <span class="text-red-400 font-semibold">
@@ -103,12 +103,12 @@
                 <div>
                     <label class="text-sm text-gray-400">Categoría</label>
 
-                    <select [(ngModel)]="nuevoGasto.categoria" name="category" required
+                    <select [(ngModel)]="nuevoGasto.categoria_id" name="category" required
                         class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
 
                         <option value="">Seleccionar categoría</option>
 
-                        <option *ngFor="let c of categorias" [value]="c.nombre">
+                        <option *ngFor="let c of categorias" [value]="c.id">
                             {{ c.nombre }}
                         </option>
 

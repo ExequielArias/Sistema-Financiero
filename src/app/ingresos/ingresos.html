@@ -40,7 +40,7 @@
                 class="flex justify-between items-center px-6 py-4 border-b border-gray-800 hover:bg-[#111]">
                 <div>
                     <p class="font-medium text-white">{{ingreso.fuente}}</p>
-                    <p class="text-sm text-gray-400">{{ingreso.fecha | date: 'dd-MM-yyyy'}}</p>
+                    <p class="text-sm text-gray-400">{{ingreso.fecha | date: 'dd-MM-yyyy'}} - {{ getCategoriaNombre(ingreso.categoria_id) }}</p>
                 </div>
 
                 <span class="text-green-400 font-semibold">
@@ -102,12 +102,12 @@
                 <div>
                     <label class="text-sm text-gray-400">Categoría</label>
 
-                    <select [(ngModel)]="nuevoIngreso.categoria" name="category" required
+                    <select [(ngModel)]="nuevoIngreso.categoria_id" name="category" required
                         class="w-full mt-1 bg-black border border-gray-700 rounded-lg px-3 py-2">
 
                         <option value="">Seleccionar categoría</option>
 
-                        <option *ngFor="let c of categorias" [value]="c.nombre">
+                        <option *ngFor="let c of categorias" [value]="c.id">
                             {{ c.nombre }}
                         </option>
 
