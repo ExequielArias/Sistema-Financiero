@@ -67,7 +67,7 @@ export class GastosService {
 
     async agregarGasto(gasto: Omit<Gasto, 'id'>) {
         try {
-            await this.supabaseService.insert<MovimientoRow>('movimiento', {
+            await this.supabaseService.insertOnly<MovimientoRow>('movimiento', {
                 idCategoria: gasto.categoria_id,
                 idTipoMovimiento: TIPO_EGRESO,
                 monto: gasto.monto,
@@ -77,7 +77,21 @@ export class GastosService {
             });
 
             const user = this.authService.getCurrentUser();
-            if (user) await this.loadGastos(user.id);
+            if (user) {
+                this.gastosSubject.next([
+                    {
+                        id: -Date.now(),
+                        monto: gasto.monto,
+                        fuente: gasto.descripcion || gasto.fuente,
+                        categoria_id: gasto.categoria_id,
+                        fecha: gasto.fecha,
+                        descripcion: gasto.descripcion || gasto.fuente,
+                        user_id: user.id
+                    },
+                    ...this.gastosSubject.value
+                ]);
+                void this.loadGastos(user.id);
+            }
         } catch (error) {
             console.error('Error adding gasto:', error);
             throw error;
@@ -107,12 +121,13 @@ export class GastosService {
             const user = this.authService.getCurrentUser();
             if (!user) return;
 
-            await this.supabaseService.delete<MovimientoRow>(
+            await this.supabaseService.deleteOnly<MovimientoRow>(
                 'movimiento',
                 { idMovimiento: id, idUsuario: user.id, idTipoMovimiento: TIPO_EGRESO }
             );
 
-            await this.loadGastos(user.id);
+            this.gastosSubject.next(this.gastosSubject.value.filter(gasto => gasto.id !== id));
+            void this.loadGastos(user.id);
         } catch (error) {
             console.error('Error deleting gasto:', error);
             throw error;

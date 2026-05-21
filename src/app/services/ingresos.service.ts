@@ -67,7 +67,7 @@ export class IngresosService {
 
     async agregarIngreso(ingreso: Omit<Ingreso, 'id'>) {
         try {
-            await this.supabaseService.insert<MovimientoRow>('movimiento', {
+            await this.supabaseService.insertOnly<MovimientoRow>('movimiento', {
                 idCategoria: ingreso.categoria_id,
                 idTipoMovimiento: TIPO_INGRESO,
                 monto: ingreso.monto,
@@ -77,7 +77,21 @@ export class IngresosService {
             });
 
             const user = this.authService.getCurrentUser();
-            if (user) await this.loadIngresos(user.id);
+            if (user) {
+                this.ingresosSubject.next([
+                    {
+                        id: -Date.now(),
+                        monto: ingreso.monto,
+                        fuente: ingreso.descripcion || ingreso.fuente,
+                        categoria_id: ingreso.categoria_id,
+                        fecha: ingreso.fecha,
+                        descripcion: ingreso.descripcion || ingreso.fuente,
+                        user_id: user.id
+                    },
+                    ...this.ingresosSubject.value
+                ]);
+                void this.loadIngresos(user.id);
+            }
         } catch (error) {
             console.error('Error adding ingreso:', error);
             throw error;
@@ -107,12 +121,13 @@ export class IngresosService {
             const user = this.authService.getCurrentUser();
             if (!user) return;
 
-            await this.supabaseService.delete<MovimientoRow>(
+            await this.supabaseService.deleteOnly<MovimientoRow>(
                 'movimiento',
                 { idMovimiento: id, idUsuario: user.id, idTipoMovimiento: TIPO_INGRESO }
             );
 
-            await this.loadIngresos(user.id);
+            this.ingresosSubject.next(this.ingresosSubject.value.filter(ingreso => ingreso.id !== id));
+            void this.loadIngresos(user.id);
         } catch (error) {
             console.error('Error deleting ingreso:', error);
             throw error;
