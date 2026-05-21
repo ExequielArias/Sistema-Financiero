@@ -1,37 +1,56 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { SettingsService } from '../../services/ajustes.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Subject, combineLatest } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AuthService, User } from '../../services/auth.service';
-import { Router } from '@angular/router';
+import { SettingsService } from '../../services/ajustes.service';
+import { UsuarioService } from '../../services/usuario.service';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
-export class Sidebar implements OnInit {
-  nombre = '';
-  moneda = '';
+export class Sidebar implements OnInit, OnDestroy {
+  nombre = 'Usuario';
+  moneda = 'ARS';
   user: User | null = null;
 
-  constructor(private settingsService: SettingsService, private authService: AuthService, private router: Router) {}
+  private destroy$ = new Subject<void>();
+
+  constructor(
+    private settingsService: SettingsService,
+    private authService: AuthService,
+    private usuarioService: UsuarioService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
-    this.authService.user$.subscribe(user => {
-      this.user = user;
-      // Load settings when user changes
-      if (user) {
-        this.settingsService.settings$.subscribe(settings => {
-          this.nombre = settings.nombre || user.email || 'Usuario';
-          this.moneda = settings.moneda;
-        });
-      } else {
-        this.nombre = 'Usuario';
-        this.moneda = 'ARS';
-      }
-    });
+    combineLatest([
+      this.authService.user$,
+      this.usuarioService.usuarioPerfil$,
+      this.settingsService.settings$
+    ])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(([user, perfil, settings]) => {
+        this.user = user;
+
+        if (!user) {
+          this.nombre = 'Usuario';
+          this.moneda = 'ARS';
+          return;
+        }
+
+        this.nombre = perfil?.nombre_usuario || 'Usuario';
+        this.moneda = settings?.moneda || 'ARS';
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   async logout() {

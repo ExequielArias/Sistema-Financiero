@@ -1,13 +1,13 @@
-import { Component } from '@angular/core';
-import { Sidebar } from '../dashboard/sidebar/sidebar';
+import { CommonModule, DatePipe } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { DatePipe } from '@angular/common';
-import { CategoriaService, Categoria } from '../services/categoria.service';
-import { GastosService, Gasto } from '../services/gastos.service';
-import { OnInit } from '@angular/core';
-import { SettingsService } from '../services/ajustes.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Sidebar } from '../dashboard/sidebar/sidebar';
 import { AuthService } from '../services/auth.service';
+import { Categoria, CategoriaService } from '../services/categoria.service';
+import { Gasto, GastosService } from '../services/gastos.service';
+import { SettingsService } from '../services/ajustes.service';
 
 @Component({
   selector: 'app-gastos',
@@ -15,10 +15,13 @@ import { AuthService } from '../services/auth.service';
   templateUrl: './gastos.html',
   styleUrl: './gastos.css',
 })
-export class Gastos implements OnInit {
+export class Gastos implements OnInit, OnDestroy {
   abrirModal = false;
-
   gastos: Gasto[] = [];
+  categorias: Categoria[] = [];
+  moneda = 'ARS';
+  errorMessage = '';
+  saving = false;
 
   nuevoGasto = {
     monto: '',
@@ -28,29 +31,38 @@ export class Gastos implements OnInit {
     descripcion: ''
   };
 
-  categorias: Categoria[] = [];
-
-  moneda = '';
+  private destroy$ = new Subject<void>();
 
   constructor(
     private categoriaService: CategoriaService,
     private gastosService: GastosService,
     private settingsService: SettingsService,
     private authService: AuthService
-  ) {
-    this.settingsService.settings$.subscribe(settings => {
-      this.moneda = settings.moneda;
-    });
-
-    this.gastosService.gastos$.subscribe(gastos => {
-      this.gastos = gastos;
-    });
-  }
+  ) {}
 
   ngOnInit() {
-    this.categoriaService.categorias$.subscribe(categorias => {
-      this.categorias = categorias;
-    });
+    this.settingsService.settings$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(settings => {
+        this.moneda = settings.moneda || 'ARS';
+      });
+
+    this.gastosService.gastos$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(gastos => {
+        this.gastos = gastos;
+      });
+
+    this.categoriaService.categorias$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(categorias => {
+        this.categorias = categorias;
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   get totalGastos() {
@@ -58,6 +70,7 @@ export class Gastos implements OnInit {
   }
 
   openModal() {
+    this.errorMessage = '';
     this.abrirModal = true;
   }
 
@@ -66,19 +79,30 @@ export class Gastos implements OnInit {
   }
 
   getCategoriaNombre(id: number): string {
-    const categoria = this.categorias.find(c => c.id === id);
+    const categoria = this.categorias.find(c => c.id === Number(id));
     return categoria ? categoria.nombre : 'Desconocida';
   }
 
   async agregarGasto() {
-    if (this.nuevoGasto.monto && this.nuevoGasto.fuente && this.nuevoGasto.categoria_id && this.nuevoGasto.fecha) {
-      const user = this.authService.getCurrentUser();
-      if (!user) return;
+    this.errorMessage = '';
 
+    if (!this.nuevoGasto.monto || !this.nuevoGasto.fuente || !this.nuevoGasto.categoria_id || !this.nuevoGasto.fecha) {
+      this.errorMessage = 'Completa monto, fuente, categoria y fecha.';
+      return;
+    }
+
+    const user = this.authService.getCurrentUser();
+    if (!user) {
+      this.errorMessage = 'Tu sesion expiro. Vuelve a iniciar sesion.';
+      return;
+    }
+
+    try {
+      this.saving = true;
       await this.gastosService.agregarGasto({
         monto: Number(this.nuevoGasto.monto),
         fuente: this.nuevoGasto.fuente,
-        categoria_id: this.nuevoGasto.categoria_id,
+        categoria_id: Number(this.nuevoGasto.categoria_id),
         fecha: this.nuevoGasto.fecha,
         descripcion: this.nuevoGasto.descripcion,
         user_id: user.id
@@ -93,6 +117,10 @@ export class Gastos implements OnInit {
       };
 
       this.cerrarModal();
+    } catch {
+      this.errorMessage = 'No se pudo guardar el gasto. Intenta nuevamente.';
+    } finally {
+      this.saving = false;
     }
   }
 }

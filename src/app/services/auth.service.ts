@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 export interface User {
     id: string;
@@ -21,23 +21,26 @@ export class AuthService {
     }
 
     private async initializeAuth() {
-        // Check if user is already logged in
-        const { data: { user } } = await this.supabaseService.getCurrentUser();
-        if (user) {
-            this.userSubject.next({ 
-                id: user.id, 
-                email: user.email!, 
-                name: user.user_metadata?.['name'] 
-            });
+        try {
+            const user = await this.supabaseService.getCurrentUser();
+
+            if (user) {
+                this.userSubject.next({
+                    id: user.id,
+                    email: user.email!,
+                    name: user.user_metadata?.['name']
+                });
+            }
+        } catch {
+            this.userSubject.next(null);
         }
 
-        // Listen for auth changes
         this.supabaseService.onAuthStateChange((event, session) => {
             if (session?.user) {
-                this.userSubject.next({ 
-                    id: session.user.id, 
-                    email: session.user.email!, 
-                    name: session.user.user_metadata?.['name'] 
+                this.userSubject.next({
+                    id: session.user.id,
+                    email: session.user.email!,
+                    name: session.user.user_metadata?.['name']
                 });
             } else {
                 this.userSubject.next(null);
@@ -47,24 +50,32 @@ export class AuthService {
 
     async signUp(email: string, password: string, name?: string) {
         try {
-            console.log('Attempting signUp for:', email);
-            const data = await this.supabaseService.signUp(email, password, name ? { data: { name } } : undefined);
-            console.log('SignUp response:', data);
+            const data = await this.supabaseService.signUp(
+                email,
+                password,
+                name ? { data: { name } } : undefined
+            );
+
+            const user = data.user;
+
+            if (user) {
+                await this.supabaseService.insert('usuarios', {
+                    id: user.id,
+                    nombre_usuario: name || 'Usuario'
+                });
+            }
+
             return data;
+
         } catch (error) {
-            console.error('SignUp error:', error);
             throw error;
         }
     }
 
     async signIn(email: string, password: string) {
         try {
-            console.log('Attempting signIn for:', email);
-            const data = await this.supabaseService.signIn(email, password);
-            console.log('SignIn response:', data);
-            return data;
+            return await this.supabaseService.signIn(email, password);
         } catch (error) {
-            console.error('SignIn error:', error);
             throw error;
         }
     }

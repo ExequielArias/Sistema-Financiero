@@ -1,7 +1,9 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
-import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
-import { NgIf, NgClass } from '@angular/common';
+import { NgClass, NgIf } from '@angular/common';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -11,10 +13,11 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login implements OnInit {
+export class Login implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private destroy$ = new Subject<void>();
 
   protected readonly title = signal('Sistema Financiero');
 
@@ -36,12 +39,18 @@ export class Login implements OnInit {
   showPassword = signal(false);
 
   ngOnInit() {
-    // Redirect if already authenticated
-    this.authService.user$.subscribe(user => {
-      if (user) {
-        this.router.navigate(['/dashboard']);
-      }
-    });
+    this.authService.user$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(user => {
+        if (user) {
+          this.router.navigate(['/dashboard']);
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   async login() {
@@ -55,14 +64,12 @@ export class Login implements OnInit {
       await this.authService.signIn(email!, password!);
       this.router.navigate(['/dashboard']);
     } catch (error: any) {
-      console.error('Login error:', error);
-      // Mostrar mensaje específico del error
-      if (error.message.includes('Email not confirmed')) {
+      if (error.message?.includes('Email not confirmed')) {
         this.errorMessage.set('Email no confirmado. Revisa tu bandeja de entrada y confirma tu cuenta.');
-      } else if (error.message.includes('Invalid login credentials')) {
-        this.errorMessage.set('Credenciales inválidas. Verifica tu email y contraseña.');
+      } else if (error.message?.includes('Invalid login credentials')) {
+        this.errorMessage.set('Credenciales invalidas. Verifica tu email y contrasena.');
       } else {
-        this.errorMessage.set(error.message || 'Error al iniciar sesión');
+        this.errorMessage.set(error.message || 'Error al iniciar sesion');
       }
     } finally {
       this.loading.set(false);
