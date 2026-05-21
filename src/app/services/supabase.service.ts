@@ -26,7 +26,7 @@ export class SupabaseService {
             });
         }
 
-        const { data, error } = await query;
+        const { data, error } = await this.withTimeout(query, `select ${table}`);
 
         if (error) throw error;
 
@@ -34,14 +34,23 @@ export class SupabaseService {
     }
 
     async insert<T>(table: string, values: Partial<T>): Promise<T[]> {
-        const { data, error } = await this.supabase
+        const { data, error } = await this.withTimeout(this.supabase
             .from(table)
             .insert(values)
-            .select();
+            .select(), `insert ${table}`);
 
         if (error) throw error;
 
         return data as T[];
+    }
+
+    async insertOnly<T>(table: string, values: Partial<T>): Promise<void> {
+        const { error } = await this.withTimeout(
+            this.supabase.from(table).insert(values),
+            `insert ${table}`
+        );
+
+        if (error) throw error;
     }
 
     async update<T>(table: string, values: Partial<T>, filters: Record<string, any>): Promise<T[]> {
@@ -51,7 +60,7 @@ export class SupabaseService {
             query = query.eq(key, filters[key]);
         });
 
-        const { data, error } = await query.select();
+        const { data, error } = await this.withTimeout(query.select(), `update ${table}`);
 
         if (error) throw error;
 
@@ -65,18 +74,30 @@ export class SupabaseService {
             query = query.eq(key, filters[key]);
         });
 
-        const { data, error } = await query.select();
+        const { data, error } = await this.withTimeout(query.select(), `delete ${table}`);
 
         if (error) throw error;
 
         return data as T[];
     }
 
+    async deleteOnly<T>(table: string, filters: Record<string, any>): Promise<void> {
+        let query = this.supabase.from(table).delete();
+
+        Object.keys(filters).forEach(key => {
+            query = query.eq(key, filters[key]);
+        });
+
+        const { error } = await this.withTimeout(query, `delete ${table}`);
+
+        if (error) throw error;
+    }
+
     async upsert<T>(table: string, data: Partial<T>): Promise<T[]> {
-        const { data: result, error } = await this.supabase
+        const { data: result, error } = await this.withTimeout(this.supabase
             .from(table)
             .upsert(data, { onConflict: 'id_usuario' })
-            .select();
+            .select(), `upsert ${table}`);
 
         if (error) throw error;
 
@@ -131,5 +152,23 @@ export class SupabaseService {
 
     onAuthStateChange(callback: (event: string, session: any) => void) {
         return this.supabase.auth.onAuthStateChange(callback);
+    }
+
+    private async withTimeout<T>(operation: PromiseLike<T>, label: string): Promise<T> {
+        const timeoutMs = 12000;
+        let timeoutId: ReturnType<typeof setTimeout>;
+
+        const timeout = new Promise<never>((_, reject) => {
+            timeoutId = setTimeout(
+                () => reject(new Error(`La operacion "${label}" tardo demasiado. Intenta nuevamente.`)),
+                timeoutMs
+            );
+        });
+
+        try {
+            return await Promise.race([operation, timeout]);
+        } finally {
+            clearTimeout(timeoutId!);
+        }
     }
 }

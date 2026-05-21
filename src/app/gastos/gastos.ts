@@ -1,5 +1,5 @@
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -37,26 +37,30 @@ export class Gastos implements OnInit, OnDestroy {
     private categoriaService: CategoriaService,
     private gastosService: GastosService,
     private settingsService: SettingsService,
-    private authService: AuthService
-  ) {}
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
     this.settingsService.settings$
       .pipe(takeUntil(this.destroy$))
       .subscribe(settings => {
         this.moneda = settings.moneda || 'ARS';
+        this.cdr.markForCheck();
       });
 
     this.gastosService.gastos$
       .pipe(takeUntil(this.destroy$))
       .subscribe(gastos => {
         this.gastos = gastos;
+        this.cdr.markForCheck();
       });
 
     this.categoriaService.categorias$
       .pipe(takeUntil(this.destroy$))
       .subscribe(categorias => {
         this.categorias = categorias;
+        this.cdr.markForCheck();
       });
   }
 
@@ -121,6 +125,7 @@ export class Gastos implements OnInit, OnDestroy {
       this.errorMessage = 'No se pudo guardar el gasto. Intenta nuevamente.';
     } finally {
       this.saving = false;
+      this.cdr.detectChanges();
     }
   }
 }

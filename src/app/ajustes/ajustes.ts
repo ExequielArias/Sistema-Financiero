@@ -1,5 +1,5 @@
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -40,8 +40,9 @@ export class Ajustes implements OnInit, OnDestroy {
   constructor(
     private ajustesService: SettingsService,
     private usuarioService: UsuarioService,
-    private authService: AuthService
-  ) {}
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
     this.authService.user$
@@ -50,12 +51,14 @@ export class Ajustes implements OnInit, OnDestroy {
         if (user) {
           this.usuarioId = user.id;
         }
+        this.cdr.markForCheck();
       });
 
     this.ajustesService.settings$
       .pipe(takeUntil(this.destroy$))
       .subscribe(settings => {
         this.ajustes = { ...settings };
+        this.cdr.markForCheck();
       });
 
     this.usuarioService.usuarioPerfil$
@@ -64,6 +67,7 @@ export class Ajustes implements OnInit, OnDestroy {
         if (perfil) {
           this.usuarioPerfil = { ...perfil };
         }
+        this.cdr.markForCheck();
       });
   }
 
@@ -74,12 +78,12 @@ export class Ajustes implements OnInit, OnDestroy {
 
   setTema(tema: string) {
     this.ajustes.tema = tema;
-    document.documentElement.classList.toggle('dark', tema === 'oscuro');
+    this.ajustesService.previewSettings({ tema });
   }
 
   setColor(color: string) {
     this.ajustes.color = color;
-    document.documentElement.style.setProperty('--accent-color', color);
+    this.ajustesService.previewSettings({ color });
   }
 
   async guardarCambios() {
@@ -88,17 +92,16 @@ export class Ajustes implements OnInit, OnDestroy {
 
     try {
       this.saving = true;
-
       if (this.usuarioId && this.usuarioPerfil.nombre_usuario.trim()) {
         await this.usuarioService.updateNombreUsuario(this.usuarioId, this.usuarioPerfil.nombre_usuario.trim());
       }
-
       await this.ajustesService.updateSettings(this.ajustes);
       this.successMessage = 'Cambios guardados correctamente.';
     } catch {
       this.errorMessage = 'No se pudieron guardar los cambios. Intenta nuevamente.';
     } finally {
       this.saving = false;
+      this.cdr.detectChanges();
     }
   }
 }

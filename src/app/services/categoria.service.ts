@@ -86,12 +86,20 @@ export class CategoriaService {
 
             const categoria = categoriaResult[0];
 
-            await this.supabaseService.insert<CategoriaUsuarioRow>('categoriaUsuario', {
+            await this.supabaseService.insertOnly<CategoriaUsuarioRow>('categoriaUsuario', {
                 idCategoria: categoria.idCategoria,
                 idUsuario: user.id
             });
 
-            await this.loadCategorias(user.id);
+            this.categoriasSubject.next([
+                ...this.categoriasSubject.value,
+                {
+                    id: Number(categoria.idCategoria),
+                    nombre: categoria.nombreCategoria,
+                    user_id: user.id
+                }
+            ]);
+            void this.loadCategorias(user.id);
         } catch (error) {
             console.error('Error adding categoria:', error);
             throw error;
@@ -109,7 +117,12 @@ export class CategoriaService {
                 { idCategoria: id }
             );
 
-            await this.loadCategorias(user.id);
+            this.categoriasSubject.next(
+                this.categoriasSubject.value.map(categoria =>
+                    categoria.id === id ? { ...categoria, nombre } : categoria
+                )
+            );
+            void this.loadCategorias(user.id);
         } catch (error) {
             console.error('Error updating categoria:', error);
             throw error;
@@ -121,12 +134,13 @@ export class CategoriaService {
             const user = this.authService.getCurrentUser();
             if (!user) return;
 
-            await this.supabaseService.delete<CategoriaUsuarioRow>(
+            await this.supabaseService.deleteOnly<CategoriaUsuarioRow>(
                 'categoriaUsuario',
                 { idCategoria: id, idUsuario: user.id }
             );
 
-            await this.loadCategorias(user.id);
+            this.categoriasSubject.next(this.categoriasSubject.value.filter(categoria => categoria.id !== id));
+            void this.loadCategorias(user.id);
         } catch (error) {
             console.error('Error deleting categoria:', error);
             throw error;

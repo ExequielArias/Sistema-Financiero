@@ -1,3 +1,4 @@
+// Ajustes.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -22,7 +23,6 @@ const DEFAULT_SETTINGS: AppSettings = {
     providedIn: 'root'
 })
 export class SettingsService {
-
     private settingsSubject = new BehaviorSubject<AppSettings>(DEFAULT_SETTINGS);
     settings$ = this.settingsSubject.asObservable();
 
@@ -34,7 +34,7 @@ export class SettingsService {
             if (user) {
                 this.loadSettings(user.id);
             } else {
-                this.settingsSubject.next(DEFAULT_SETTINGS);
+                this.settingsSubject.next(DEFAULT_SETTINGS); // Reiniciar a default si no hay usuario
             }
         });
     }
@@ -45,17 +45,14 @@ export class SettingsService {
             '*',
             { id_usuario: userId }
         );
-
         if (existing.length > 0) {
             this.settingsSubject.next(existing[0]);
             return;
         }
-
         const created = await this.supabaseService.insert<AppSettings>(
             'configuracion_usuario',
             { ...DEFAULT_SETTINGS, id_usuario: userId }
         );
-
         this.settingsSubject.next(
             created?.[0] || { ...DEFAULT_SETTINGS, id_usuario: userId }
         );
@@ -63,6 +60,14 @@ export class SettingsService {
 
     getSettings(): AppSettings {
         return this.settingsSubject.value;
+    }
+
+    previewSettings(settings: Partial<AppSettings>) {
+        const newState = {
+            ...this.settingsSubject.value,
+            ...settings
+        };
+        this.settingsSubject.next(newState);
     }
 
     async updateSettings(settings: AppSettings) {
@@ -93,6 +98,9 @@ export class SettingsService {
                 payload
             );
 
+        // Actualizar el BehaviorSubject después de la operación exitosa de DB
+        // Si la DB falla, podría no reflejar el estado real, pero la UI ya cambió
+        // La estrategia de fallback depende de los requisitos (p.ej., revertir UI si DB falla)
         this.settingsSubject.next(
             saved?.[0] || { ...settings, id_usuario: user.id }
         );

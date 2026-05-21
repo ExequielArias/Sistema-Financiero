@@ -1,5 +1,5 @@
+import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -19,18 +19,21 @@ export class Categorias implements OnDestroy {
   categorias: Categoria[] = [];
   errorMessage = '';
   saving = false;
-
   categoriaActual = {
     nombre: ''
   };
 
   private destroy$ = new Subject<void>();
 
-  constructor(private categoriaService: CategoriaService) {
+  constructor(
+    private categoriaService: CategoriaService,
+    private cdr: ChangeDetectorRef
+  ) {
     this.categoriaService.categorias$
       .pipe(takeUntil(this.destroy$))
       .subscribe(categorias => {
         this.categorias = categorias;
+        this.cdr.markForCheck();
       });
   }
 
@@ -56,7 +59,6 @@ export class Categorias implements OnDestroy {
 
   async guardarCategoria() {
     this.errorMessage = '';
-
     if (!this.categoriaActual.nombre.trim()) {
       this.errorMessage = 'Ingresa un nombre para la categoria.';
       return;
@@ -64,30 +66,30 @@ export class Categorias implements OnDestroy {
 
     try {
       this.saving = true;
-
       if (this.modoEdicion && this.indiceEditar !== null) {
         const categoria = this.categorias[this.indiceEditar];
         await this.categoriaService.editarCategoria(categoria.id, this.categoriaActual.nombre);
       } else {
         await this.categoriaService.agregarCategoria(this.categoriaActual.nombre);
       }
-
       this.cerrarModal();
     } catch {
       this.errorMessage = 'No se pudo guardar la categoria. Intenta nuevamente.';
     } finally {
       this.saving = false;
+      this.cdr.detectChanges();
     }
   }
 
   async eliminarCategoria(index: number) {
     this.errorMessage = '';
     const categoria = this.categorias[index];
-
     try {
       await this.categoriaService.eliminarCategoria(categoria.id);
     } catch {
       this.errorMessage = 'No se pudo eliminar la categoria.';
+    } finally {
+      this.cdr.detectChanges();
     }
   }
 
