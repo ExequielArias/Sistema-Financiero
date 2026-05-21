@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
-import { Sidebar } from '../dashboard/sidebar/sidebar';
-import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { CategoriaService, Categoria } from '../services/categoria.service';
+import { Component, OnDestroy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Sidebar } from '../dashboard/sidebar/sidebar';
+import { Categoria, CategoriaService } from '../services/categoria.service';
 
 @Component({
   selector: 'app-categorias',
@@ -10,83 +12,87 @@ import { CategoriaService, Categoria } from '../services/categoria.service';
   templateUrl: './categorias.html',
   styleUrl: './categorias.css',
 })
-export class Categorias {
-
+export class Categorias implements OnDestroy {
   mostrarModal = false;
   modoEdicion = false;
-
   indiceEditar: number | null = null;
-
   categorias: Categoria[] = [];
-
-  constructor(private categoriaService: CategoriaService) {
-    this.categoriaService.categorias$.subscribe(categorias => {
-      this.categorias = categorias;
-    });
-  }
+  errorMessage = '';
+  saving = false;
 
   categoriaActual = {
     nombre: ''
   };
 
+  private destroy$ = new Subject<void>();
+
+  constructor(private categoriaService: CategoriaService) {
+    this.categoriaService.categorias$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(categorias => {
+        this.categorias = categorias;
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   abrirModalAgregar() {
-
+    this.errorMessage = '';
     this.modoEdicion = false;
-
-    this.categoriaActual = {
-      nombre: ''
-    };
-
+    this.categoriaActual = { nombre: '' };
     this.mostrarModal = true;
-
   }
 
   editarCategoria(index: number) {
-
+    this.errorMessage = '';
     this.modoEdicion = true;
     this.indiceEditar = index;
-
     this.categoriaActual = { ...this.categorias[index] };
-
     this.mostrarModal = true;
-
   }
 
   async guardarCategoria() {
+    this.errorMessage = '';
 
-    if (this.modoEdicion && this.indiceEditar !== null) {
-
-      const categoria = this.categorias[this.indiceEditar];
-
-      await this.categoriaService.editarCategoria(
-        categoria.id,
-        this.categoriaActual.nombre
-      );
-
-    } else {
-
-      await this.categoriaService.agregarCategoria(
-        this.categoriaActual.nombre
-      );
-
+    if (!this.categoriaActual.nombre.trim()) {
+      this.errorMessage = 'Ingresa un nombre para la categoria.';
+      return;
     }
 
-    this.cerrarModal();
+    try {
+      this.saving = true;
+
+      if (this.modoEdicion && this.indiceEditar !== null) {
+        const categoria = this.categorias[this.indiceEditar];
+        await this.categoriaService.editarCategoria(categoria.id, this.categoriaActual.nombre);
+      } else {
+        await this.categoriaService.agregarCategoria(this.categoriaActual.nombre);
+      }
+
+      this.cerrarModal();
+    } catch {
+      this.errorMessage = 'No se pudo guardar la categoria. Intenta nuevamente.';
+    } finally {
+      this.saving = false;
+    }
   }
 
   async eliminarCategoria(index: number) {
-
+    this.errorMessage = '';
     const categoria = this.categorias[index];
 
-    await this.categoriaService.eliminarCategoria(categoria.id);
-
+    try {
+      await this.categoriaService.eliminarCategoria(categoria.id);
+    } catch {
+      this.errorMessage = 'No se pudo eliminar la categoria.';
+    }
   }
 
   cerrarModal() {
-
     this.mostrarModal = false;
     this.indiceEditar = null;
-
   }
-
 }

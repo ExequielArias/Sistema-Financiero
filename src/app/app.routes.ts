@@ -1,49 +1,39 @@
 import { Routes } from '@angular/router';
-import { Login } from './auth/login/login';
-import { Dashboard } from './dashboard/dashboard';
-import { Ingresos } from './ingresos/ingresos';
-import { Gastos } from './gastos/gastos';
-import { Categorias } from './categorias/categorias';
-import { Ajustes } from './ajustes/ajustes';
 import { AuthGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
-
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
-
   {
     path: 'login',
-    component: Login
+    loadComponent: () => import('./auth/login/login').then(m => m.Login)
   },
-
   {
     path: 'dashboard',
-    component: Dashboard,
+    loadComponent: () => import('./dashboard/dashboard').then(m => m.Dashboard),
     canActivate: [AuthGuard]
   },
   {
     path: 'ingresos',
-    component: Ingresos,
+    loadComponent: () => import('./ingresos/ingresos').then(m => m.Ingresos),
     canActivate: [AuthGuard]
   },
   {
     path: 'gastos',
-    component: Gastos,
+    loadComponent: () => import('./gastos/gastos').then(m => m.Gastos),
     canActivate: [AuthGuard]
   },
   {
     path: 'categorias',
-    component: Categorias,
+    loadComponent: () => import('./categorias/categorias').then(m => m.Categorias),
     canActivate: [AuthGuard]
   },
   {
     path: 'ajustes',
-    component: Ajustes,
+    loadComponent: () => import('./ajustes/ajustes').then(m => m.Ajustes),
     canActivate: [AuthGuard]
   }
-
 ];

@@ -1,7 +1,18 @@
 import { Injectable } from '@angular/core';
-import { SupabaseService } from './supabase.service';
+import { BehaviorSubject } from 'rxjs';
 import { AuthService } from './auth.service';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { SupabaseService } from './supabase.service';
+
+interface CategoriaRow {
+    idCategoria: number;
+    nombreCategoria: string;
+}
+
+interface CategoriaUsuarioRow {
+    idCategoriaUsuario: number;
+    idCategoria: number;
+    idUsuario: string;
+}
 
 export interface Categoria {
     id: number;
@@ -17,7 +28,10 @@ export class CategoriaService {
     private categoriasSubject = new BehaviorSubject<Categoria[]>([]);
     categorias$ = this.categoriasSubject.asObservable();
 
-    constructor(private supabaseService: SupabaseService, private authService: AuthService) {
+    constructor(
+        private supabaseService: SupabaseService,
+        private authService: AuthService
+    ) {
         this.authService.user$.subscribe(user => {
             if (user) {
                 this.loadCategorias(user.id);
@@ -29,8 +43,29 @@ export class CategoriaService {
 
     private async loadCategorias(userId: string) {
         try {
-            const categorias = await this.supabaseService.select('categorias', '*', { user_id: userId });
-            this.categoriasSubject.next(categorias);
+            const relaciones = await this.supabaseService.select<CategoriaUsuarioRow>(
+                'categoriaUsuario',
+                '*',
+                { idUsuario: userId }
+            );
+
+            if (!relaciones.length) {
+                this.categoriasSubject.next([]);
+                return;
+            }
+
+            const categorias = await this.supabaseService.select<CategoriaRow>('categorias');
+            const categoriaIds = new Set(relaciones.map(relacion => Number(relacion.idCategoria)));
+
+            this.categoriasSubject.next(
+                categorias
+                    .filter(categoria => categoriaIds.has(Number(categoria.idCategoria)))
+                    .map(categoria => ({
+                        id: Number(categoria.idCategoria),
+                        nombre: categoria.nombreCategoria,
+                        user_id: userId
+                    }))
+            );
         } catch (error) {
             console.error('Error loading categorias:', error);
         }
@@ -45,31 +80,56 @@ export class CategoriaService {
         if (!user) return;
 
         try {
-            const nuevaCategoria = { nombre, user_id: user.id };
-            await this.supabaseService.insert('categorias', nuevaCategoria);
-            this.loadCategorias(user.id);
+            const categoriaResult = await this.supabaseService.insert<CategoriaRow>('categorias', {
+                nombreCategoria: nombre
+            });
+
+            const categoria = categoriaResult[0];
+
+            await this.supabaseService.insert<CategoriaUsuarioRow>('categoriaUsuario', {
+                idCategoria: categoria.idCategoria,
+                idUsuario: user.id
+            });
+
+            await this.loadCategorias(user.id);
         } catch (error) {
             console.error('Error adding categoria:', error);
+            throw error;
         }
     }
 
     async editarCategoria(id: number, nombre: string) {
         try {
-            await this.supabaseService.update('categorias', { nombre }, { id });
             const user = this.authService.getCurrentUser();
-            if (user) this.loadCategorias(user.id);
+            if (!user) return;
+
+            await this.supabaseService.update<CategoriaRow>(
+                'categorias',
+                { nombreCategoria: nombre },
+                { idCategoria: id }
+            );
+
+            await this.loadCategorias(user.id);
         } catch (error) {
             console.error('Error updating categoria:', error);
+            throw error;
         }
     }
 
     async eliminarCategoria(id: number) {
         try {
-            await this.supabaseService.delete('categorias', { id });
             const user = this.authService.getCurrentUser();
-            if (user) this.loadCategorias(user.id);
+            if (!user) return;
+
+            await this.supabaseService.delete<CategoriaUsuarioRow>(
+                'categoriaUsuario',
+                { idCategoria: id, idUsuario: user.id }
+            );
+
+            await this.loadCategorias(user.id);
         } catch (error) {
             console.error('Error deleting categoria:', error);
+            throw error;
         }
     }
 }

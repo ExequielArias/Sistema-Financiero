@@ -1,7 +1,20 @@
 import { Injectable } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { AuthService } from './auth.service';
 import { BehaviorSubject } from 'rxjs';
+import { AuthService } from './auth.service';
+import { SupabaseService } from './supabase.service';
+
+const TIPO_EGRESO = 2;
+
+interface MovimientoRow {
+    idMovimiento: number;
+    idCategoria: number;
+    idTipoMovimiento: number;
+    monto: number;
+    fechaCreacion?: string;
+    descripcion: string;
+    fechaMovimiento: string;
+    idUsuario: string;
+}
 
 export interface Gasto {
     id: number;
@@ -21,7 +34,10 @@ export class GastosService {
     private gastosSubject = new BehaviorSubject<Gasto[]>([]);
     gastos$ = this.gastosSubject.asObservable();
 
-    constructor(private supabaseService: SupabaseService, private authService: AuthService) {
+    constructor(
+        private supabaseService: SupabaseService,
+        private authService: AuthService
+    ) {
         this.authService.user$.subscribe(user => {
             if (user) {
                 this.loadGastos(user.id);
@@ -33,8 +49,13 @@ export class GastosService {
 
     private async loadGastos(userId: string) {
         try {
-            const gastos = await this.supabaseService.select('gastos', '*', { user_id: userId });
-            this.gastosSubject.next(gastos);
+            const movimientos = await this.supabaseService.select<MovimientoRow>(
+                'movimiento',
+                '*',
+                { idUsuario: userId, idTipoMovimiento: TIPO_EGRESO }
+            );
+
+            this.gastosSubject.next((movimientos || []).map(this.mapMovimientoToGasto));
         } catch (error) {
             console.error('Error loading gastos:', error);
         }
@@ -46,35 +67,85 @@ export class GastosService {
 
     async agregarGasto(gasto: Omit<Gasto, 'id'>) {
         try {
-            await this.supabaseService.insert('gastos', gasto);
+            await this.supabaseService.insert<MovimientoRow>('movimiento', {
+                idCategoria: gasto.categoria_id,
+                idTipoMovimiento: TIPO_EGRESO,
+                monto: gasto.monto,
+                descripcion: gasto.descripcion || gasto.fuente,
+                fechaMovimiento: gasto.fecha,
+                idUsuario: gasto.user_id
+            });
+
             const user = this.authService.getCurrentUser();
-            if (user) this.loadGastos(user.id);
+            if (user) await this.loadGastos(user.id);
         } catch (error) {
             console.error('Error adding gasto:', error);
+            throw error;
         }
     }
 
     async editarGasto(id: number, gasto: Partial<Gasto>) {
         try {
-            await this.supabaseService.update('gastos', gasto, { id });
             const user = this.authService.getCurrentUser();
-            if (user) this.loadGastos(user.id);
+            if (!user) return;
+
+            await this.supabaseService.update<MovimientoRow>(
+                'movimiento',
+                this.mapGastoPatchToMovimiento(gasto),
+                { idMovimiento: id, idUsuario: user.id, idTipoMovimiento: TIPO_EGRESO }
+            );
+
+            await this.loadGastos(user.id);
         } catch (error) {
             console.error('Error updating gasto:', error);
+            throw error;
         }
     }
 
     async eliminarGasto(id: number) {
         try {
-            await this.supabaseService.delete('gastos', { id });
             const user = this.authService.getCurrentUser();
-            if (user) this.loadGastos(user.id);
+            if (!user) return;
+
+            await this.supabaseService.delete<MovimientoRow>(
+                'movimiento',
+                { idMovimiento: id, idUsuario: user.id, idTipoMovimiento: TIPO_EGRESO }
+            );
+
+            await this.loadGastos(user.id);
         } catch (error) {
             console.error('Error deleting gasto:', error);
+            throw error;
         }
     }
 
     get totalGastos(): number {
-        return this.gastosSubject.value.reduce((sum, gasto) => sum + Number(gasto.monto), 0);
+        return this.gastosSubject.value.reduce(
+            (sum, gasto) => sum + Number(gasto.monto),
+            0
+        );
+    }
+
+    private mapMovimientoToGasto(movimiento: MovimientoRow): Gasto {
+        return {
+            id: movimiento.idMovimiento,
+            monto: Number(movimiento.monto),
+            fuente: movimiento.descripcion || 'Egreso',
+            categoria_id: movimiento.idCategoria,
+            fecha: movimiento.fechaMovimiento,
+            descripcion: movimiento.descripcion || '',
+            user_id: movimiento.idUsuario
+        };
+    }
+
+    private mapGastoPatchToMovimiento(gasto: Partial<Gasto>): Partial<MovimientoRow> {
+        return {
+            ...(gasto.categoria_id !== undefined ? { idCategoria: gasto.categoria_id } : {}),
+            ...(gasto.monto !== undefined ? { monto: gasto.monto } : {}),
+            ...(gasto.fecha !== undefined ? { fechaMovimiento: gasto.fecha } : {}),
+            ...(gasto.descripcion !== undefined || gasto.fuente !== undefined
+                ? { descripcion: gasto.descripcion || gasto.fuente || '' }
+                : {})
+        };
     }
 }
