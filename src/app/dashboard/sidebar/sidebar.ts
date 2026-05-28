@@ -1,3 +1,4 @@
+import { NgClass, NgIf } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, combineLatest } from 'rxjs';
@@ -9,7 +10,7 @@ import { UsuarioService } from '../../services/usuario.service';
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NgIf, NgClass],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
@@ -17,6 +18,7 @@ export class Sidebar implements OnInit, OnDestroy {
   nombre = 'Usuario';
   moneda = 'ARS';
   user: User | null = null;
+  menuOpen = false;
 
   private destroy$ = new Subject<void>();
 
@@ -25,7 +27,7 @@ export class Sidebar implements OnInit, OnDestroy {
     private authService: AuthService,
     private usuarioService: UsuarioService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     combineLatest([
@@ -36,13 +38,11 @@ export class Sidebar implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(([user, perfil, settings]) => {
         this.user = user;
-
         if (!user) {
           this.nombre = 'Usuario';
           this.moneda = 'ARS';
           return;
         }
-
         this.nombre = perfil?.nombre_usuario || 'Usuario';
         this.moneda = settings?.moneda || 'ARS';
       });
@@ -51,6 +51,14 @@ export class Sidebar implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  toggleMenu() {
+    this.menuOpen = !this.menuOpen;
+  }
+
+  closeMenu() {
+    this.menuOpen = false;
   }
 
   async logout() {

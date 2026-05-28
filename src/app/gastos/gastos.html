@@ -2,314 +2,162 @@
 
     <app-sidebar></app-sidebar>
 
-    <main class="flex-1 p-8">
+    <main class="flex-1 p-4 pt-16 md:p-8 overflow-y-auto">
 
         <!-- Header -->
-
-        <div class="flex items-start justify-between mb-8">
-
+        <div class="flex items-start justify-between mb-6 md:mb-8 gap-4">
             <div>
-
-                <h1 class="text-3xl font-bold text-black dark:text-white">
+                <h1 class="text-2xl md:text-3xl font-bold text-black dark:text-white">
                     Gastos
                 </h1>
-
                 <p class="text-gray-600 dark:text-gray-400 mt-1">
-
                     Total:
-
-                    <span class="text-black dark:text-white font-semibold">
-
-                        ${{ totalGastos }}
-
-                    </span>
-
+                    <span class="text-black dark:text-white font-semibold">${{ totalGastos }}</span>
                 </p>
-
             </div>
-
             <button (click)="openModal()"
-                class="btn-accent flex items-center gap-2 px-5 py-2 rounded-lg transition-all duration-300 hover:scale-[1.02]">
-
+                class="btn-accent flex items-center gap-2 px-3 md:px-5 py-2 rounded-lg transition-all duration-300 hover:scale-[1.02] flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
-
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-
                 </svg>
-
-                <span>
-                    Agregar Consumo
-                </span>
-
+                <span class="hidden sm:inline">Agregar Consumo</span>
+                <span class="sm:hidden">Agregar</span>
             </button>
-
         </div>
-
 
         <!-- LISTA DE GASTOS -->
-
         <div *ngIf="gastos.length > 0"
             class="bg-white dark:bg-[#0b0b0d] border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden transition-colors duration-300">
-
             <div *ngFor="let gasto of gastos"
-                class="flex justify-between items-center px-6 py-4 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-[#111] group transition-colors duration-200">
-
-                <div>
-
-                    <p class="font-medium text-black dark:text-white">
-
-                        {{ gasto.fuente }}
-
-                    </p>
-
+                class="flex justify-between items-center px-3 md:px-6 py-4 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-[#111] group transition-colors duration-200">
+                <div class="overflow-hidden mr-2">
+                    <p class="font-medium text-black dark:text-white truncate">{{ gasto.fuente }}</p>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-
-                        {{ gasto.fecha | date: 'dd-MM-yyyy' }} -
-                        {{ getCategoriaNombre(gasto.categoria_id) }}
-
+                        {{ gasto.fecha | date: 'dd-MM-yyyy' }} - {{ getCategoriaNombre(gasto.categoria_id) }}
                     </p>
-
                 </div>
-
-                <div class="flex items-center gap-4">
-
-                    <span class="text-red-500 dark:text-red-400 font-semibold">
-
+                <div class="flex items-center gap-2 md:gap-4 flex-shrink-0">
+                    <span class="text-red-500 dark:text-red-400 font-semibold text-sm md:text-base">
                         - {{ gasto.monto | currency:moneda }}
-
                     </span>
-
-                    <!-- Botón editar -->
-
+                    <!-- Botón editar: siempre visible en mobile, hover en desktop -->
                     <button (click)="openEditModal(gasto)"
-                        class="opacity-0 group-hover:opacity-100 transition-all duration-200 text-gray-500 hover:text-yellow-500 dark:hover:text-yellow-400 p-1 rounded"
+                        class="opacity-60 md:opacity-0 md:group-hover:opacity-100 transition-all duration-200 text-gray-500 hover:text-yellow-500 dark:hover:text-yellow-400 p-1 rounded"
                         title="Editar">
-
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
-
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-
                         </svg>
-
                     </button>
-
                 </div>
-
             </div>
-
         </div>
 
-
         <!-- ESTADO VACÍO -->
-
         <div *ngIf="gastos.length === 0"
-            class="bg-white dark:bg-[#0b0b0d] border border-gray-200 dark:border-gray-800 rounded-2xl h-[320px] flex flex-col items-center justify-center text-center transition-colors duration-300">
-
-            <p class="text-gray-600 dark:text-gray-400 mb-6">
-
-                Sin transacciones de gasto aun.
-
-            </p>
-
+            class="bg-white dark:bg-[#0b0b0d] border border-gray-200 dark:border-gray-800 rounded-2xl h-[280px] md:h-[320px] flex flex-col items-center justify-center text-center transition-colors duration-300">
+            <p class="text-gray-600 dark:text-gray-400 mb-6">Sin transacciones de gasto aun.</p>
             <button (click)="openModal()"
                 class="px-5 py-2 rounded-lg bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors duration-200">
-
                 Agrega tu primer gasto
-
             </button>
-
         </div>
 
     </main>
 
-
     <!-- MODAL -->
-
-    <div *ngIf="abrirModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-
+    <div *ngIf="abrirModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4">
         <div
-            class="bg-white dark:bg-[#0b0b0d] border border-gray-200 dark:border-gray-800 rounded-xl p-6 w-[420px] max-h-[90vh] overflow-y-auto transition-colors duration-300">
-
+            class="bg-white dark:bg-[#0b0b0d] border border-gray-200 dark:border-gray-800 rounded-xl p-6 w-full max-w-[420px] max-h-[90vh] overflow-y-auto transition-colors duration-300">
             <h2 class="text-xl font-semibold text-black dark:text-white mb-6">
-
                 {{ modoEdicion ? 'Editar Consumo' : 'Agregar Consumo' }}
-
             </h2>
-
             <form (ngSubmit)="guardarGasto()" class="space-y-4">
 
                 <p *ngIf="errorMessage"
                     class="text-sm text-red-500 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-
                     {{ errorMessage }}
-
                 </p>
 
-
                 <!-- Monto -->
-
                 <div>
-
-                    <label class="text-sm text-gray-600 dark:text-gray-400">
-
-                        Monto
-
-                    </label>
-
+                    <label class="text-sm text-gray-600 dark:text-gray-400">Monto</label>
                     <input type="number" [(ngModel)]="gastoForm.monto" name="amount" required
                         class="w-full mt-1 bg-white dark:bg-black text-black dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 transition-colors duration-300">
-
                 </div>
-
 
                 <!-- Fuente -->
-
                 <div>
-
-                    <label class="text-sm text-gray-600 dark:text-gray-400">
-
-                        Fuente
-
-                    </label>
-
+                    <label class="text-sm text-gray-600 dark:text-gray-400">Fuente</label>
                     <input type="text" [(ngModel)]="gastoForm.fuente" name="source" required
                         class="w-full mt-1 bg-white dark:bg-black text-black dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 transition-colors duration-300">
-
                 </div>
 
-
                 <!-- Categoría -->
-
                 <div>
-
-                    <label class="text-sm text-gray-600 dark:text-gray-400">
-
-                        Categoría
-
-                    </label>
-
+                    <label class="text-sm text-gray-600 dark:text-gray-400">Categoría</label>
                     <select [(ngModel)]="gastoForm.categoria_id" name="category" required
                         class="w-full mt-1 bg-white dark:bg-black text-black dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 transition-colors duration-300">
-
-                        <option value="">
-                            Seleccionar categoría
-                        </option>
-
-                        <option *ngFor="let c of categorias" [value]="c.id">
-
-                            {{ c.nombre }}
-
-                        </option>
-
+                        <option value="">Seleccionar categoría</option>
+                        <option *ngFor="let c of categorias" [value]="c.id">{{ c.nombre }}</option>
                     </select>
-
-
-                    <!-- Crear nueva categoría -->
-
                     <div class="mt-2">
-
                         <button type="button" (click)="toggleNuevaCategoria()"
                             class="text-xs text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center gap-1 transition-colors">
-
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
-
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     [attr.d]="mostrarNuevaCategoria ? 'M6 18L18 6M6 6l12 12' : 'M12 4v16m8-8H4'" />
-
                             </svg>
-
                             {{ mostrarNuevaCategoria ? 'Cancelar' : 'Nueva categoría' }}
-
                         </button>
-
                         <div *ngIf="mostrarNuevaCategoria"
                             class="mt-2 flex gap-2 p-3 bg-gray-100 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 rounded-lg transition-colors duration-300">
-
                             <input type="text" [(ngModel)]="nuevaCategoriaInput" name="nuevaCategoria"
                                 placeholder="Nombre de la categoría"
                                 class="flex-1 bg-white dark:bg-black text-black dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500 transition-colors duration-300">
-
                             <button type="button" (click)="crearNuevaCategoria()" [disabled]="creandoCategoria"
                                 class="px-3 py-1.5 rounded-lg btn-accent text-sm disabled:opacity-50 whitespace-nowrap">
-
                                 {{ creandoCategoria ? '...' : 'Crear' }}
-
                             </button>
-
                         </div>
-
                         <p *ngIf="errorNuevaCategoria" class="mt-1 text-xs text-red-500 dark:text-red-400">
-
                             {{ errorNuevaCategoria }}
-
                         </p>
-
                     </div>
-
                 </div>
-
 
                 <!-- Fecha -->
-
                 <div>
-
-                    <label class="text-sm text-gray-600 dark:text-gray-400">
-
-                        Fecha
-
-                    </label>
-
+                    <label class="text-sm text-gray-600 dark:text-gray-400">Fecha</label>
                     <input type="date" [(ngModel)]="gastoForm.fecha" name="date" required
                         class="w-full mt-1 bg-white dark:bg-black text-black dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 transition-colors duration-300">
-
                 </div>
 
-
                 <!-- Descripción -->
-
                 <div>
-
-                    <label class="text-sm text-gray-600 dark:text-gray-400">
-
-                        Descripción
-
-                    </label>
-
+                    <label class="text-sm text-gray-600 dark:text-gray-400">Descripción</label>
                     <textarea [(ngModel)]="gastoForm.descripcion" name="description" rows="3"
                         class="w-full mt-1 bg-white dark:bg-black text-black dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 resize-none transition-colors duration-300"
                         placeholder="Opcional"></textarea>
-
                 </div>
 
-
                 <!-- Botones -->
-
                 <div class="flex justify-end gap-3 pt-4">
-
                     <button type="button" (click)="cerrarModal()"
                         class="px-4 py-2 bg-gray-200 dark:bg-gray-800 text-black dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors duration-200">
-
                         Cancelar
-
                     </button>
-
                     <button type="submit" [disabled]="saving"
                         class="px-4 py-2 rounded-lg btn-accent disabled:opacity-50">
-
                         {{ saving ? 'Guardando...' : (modoEdicion ? 'Guardar cambios' : 'Guardar') }}
-
                     </button>
-
                 </div>
 
             </form>
-
         </div>
-
     </div>
 
 </div>
