@@ -1,4 +1,4 @@
-// Ajustes.service.ts
+// ajustes.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -23,6 +23,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     providedIn: 'root'
 })
 export class SettingsService {
+
     private settingsSubject = new BehaviorSubject<AppSettings>(DEFAULT_SETTINGS);
     settings$ = this.settingsSubject.asObservable();
 
@@ -30,32 +31,49 @@ export class SettingsService {
         private supabaseService: SupabaseService,
         private authService: AuthService
     ) {
+        // Aplicar tema por defecto al arrancar
+        this.applyTheme(DEFAULT_SETTINGS.tema);
+        this.applyAccentColor(DEFAULT_SETTINGS.color);
+
         this.authService.user$.subscribe(user => {
             if (user) {
                 this.loadSettings(user.id);
             } else {
-                this.settingsSubject.next(DEFAULT_SETTINGS); // Reiniciar a default si no hay usuario
+                this.settingsSubject.next(DEFAULT_SETTINGS);
+                this.applyTheme(DEFAULT_SETTINGS.tema);
+                this.applyAccentColor(DEFAULT_SETTINGS.color);
             }
         });
     }
 
     private async loadSettings(userId: string) {
-        const existing = await this.supabaseService.select<AppSettings>(
-            'configuracion_usuario',
-            '*',
-            { id_usuario: userId }
-        );
-        if (existing.length > 0) {
-            this.settingsSubject.next(existing[0]);
-            return;
+        try {
+            const existing = await this.supabaseService.select<AppSettings>(
+                'configuracion_usuario',
+                '*',
+                { id_usuario: userId }
+            );
+
+            if (existing.length > 0) {
+                this.settingsSubject.next(existing[0]);
+                // CORRECCIÓN: aplicar el tema guardado al cargar
+                this.applyTheme(existing[0].tema);
+                this.applyAccentColor(existing[0].color);
+                return;
+            }
+
+            const created = await this.supabaseService.insert<AppSettings>(
+                'configuracion_usuario',
+                { ...DEFAULT_SETTINGS, id_usuario: userId }
+            );
+            const newSettings = created?.[0] || { ...DEFAULT_SETTINGS, id_usuario: userId };
+            this.settingsSubject.next(newSettings);
+            this.applyTheme(newSettings.tema);
+            this.applyAccentColor(newSettings.color);
+        } catch (error) {
+            console.error('Error loading settings:', error);
+            this.applyTheme(this.settingsSubject.value.tema);
         }
-        const created = await this.supabaseService.insert<AppSettings>(
-            'configuracion_usuario',
-            { ...DEFAULT_SETTINGS, id_usuario: userId }
-        );
-        this.settingsSubject.next(
-            created?.[0] || { ...DEFAULT_SETTINGS, id_usuario: userId }
-        );
     }
 
     getSettings(): AppSettings {
@@ -68,6 +86,13 @@ export class SettingsService {
             ...settings
         };
         this.settingsSubject.next(newState);
+        // CORRECCIÓN: aplicar cambios de tema/color en tiempo real
+        if (settings.tema !== undefined) {
+            this.applyTheme(settings.tema);
+        }
+        if (settings.color !== undefined) {
+            this.applyAccentColor(settings.color);
+        }
     }
 
     async updateSettings(settings: AppSettings) {
@@ -98,11 +123,24 @@ export class SettingsService {
                 payload
             );
 
-        // Actualizar el BehaviorSubject después de la operación exitosa de DB
-        // Si la DB falla, podría no reflejar el estado real, pero la UI ya cambió
-        // La estrategia de fallback depende de los requisitos (p.ej., revertir UI si DB falla)
-        this.settingsSubject.next(
-            saved?.[0] || { ...settings, id_usuario: user.id }
-        );
+        const savedSettings = saved?.[0] || { ...settings, id_usuario: user.id };
+        this.settingsSubject.next(savedSettings);
+        this.applyTheme(savedSettings.tema);
+        this.applyAccentColor(savedSettings.color);
+    }
+
+    // CORRECCIÓN: aplica/remueve la clase 'dark' en el elemento raíz del documento.
+    // Tailwind usa esta clase para activar todas las variantes 'dark:'.
+    private applyTheme(tema: string) {
+        if (tema === 'oscuro') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    }
+
+    // Aplica el color de acento como variable CSS global
+    private applyAccentColor(color: string) {
+        document.documentElement.style.setProperty('--color-accent', color);
     }
 }

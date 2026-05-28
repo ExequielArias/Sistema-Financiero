@@ -1,88 +1,135 @@
 <aside
-    class="w-20 md:w-64 h-full bg-[#0b0b0c] border-r border-gray-800 flex flex-col justify-between transition-all duration-300">
+    class="w-20 md:w-64 h-full bg-white dark:bg-[#0b0b0c] border-r border-gray-200 dark:border-gray-800 text-black dark:text-white flex flex-col justify-between transition-all duration-300">
+
     <!-- LOGO -->
+
     <div>
-        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-800">
-            <div
-                class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-white bg-accent">
+
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-200 dark:border-gray-800">
+
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white bg-accent">
+
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
                     <path fill="currentColor"
                         d="M8.692 11.23V7.5q0-.336.236-.572q.235-.236.572-.236t.572.236q.236.236.236.572v3.73q0 .337-.236.573t-.572.236t-.572-.236t-.236-.572m4.347 1.313V3.5q0-.336.235-.572q.236-.236.572-.236q.337 0 .572.236q.236.236.236.572v9.044q0 .404-.248.606q-.249.202-.557.202t-.56-.202t-.25-.606m-8.731 2.142V11.5q0-.336.235-.572q.236-.236.573-.236t.572.236t.235.572v3.187q0 .404-.248.605q-.248.202-.557.202q-.308 0-.56-.202q-.25-.201-.25-.605m1.085 5.863q-.335 0-.463-.305q-.128-.304.116-.549l3.908-3.907q.217-.218.535-.243t.565.193l2.985 2.565l6.753-6.754H18q-.213 0-.356-.144t-.144-.357t.144-.356t.356-.143h2.692q.344 0 .576.232t.232.576v2.692q0 .213-.144.356t-.357.144t-.356-.144t-.143-.356v-1.792l-6.904 6.904q-.217.217-.535.242t-.565-.193l-2.985-2.565l-3.757 3.758q-.064.06-.161.103t-.2.043" />
+
                 </svg>
+
             </div>
-            <span class="font-semibold text-lg">SEF</span>
+
+            <span class="font-semibold text-lg">
+                SEF
+            </span>
+
         </div>
 
+
         <!-- MENU -->
+
         <nav class="mt-6">
 
-            <a routerLink="/dashboard" class="flex items-center gap-3 px-6 py-3 hover:bg-gray-800 cursor-pointer">
+            <a routerLink="/dashboard"
+                class="flex items-center gap-3 px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200">
+
                 <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
                     <path fill="currentColor"
                         d="M13.5 8.183V4.817q0-.357.234-.587t.58-.23h4.88q.347 0 .576.23t.23.587v3.366q0 .358-.234.587q-.234.23-.58.23h-4.88q-.346 0-.576-.23t-.23-.587M4 11.2V4.8q0-.34.234-.57t.58-.23h4.88q.347 0 .576.23t.23.57v6.4q0 .34-.234.57t-.58.23h-4.88q-.346 0-.576-.23T4 11.2m9.5 8v-6.4q0-.34.234-.57t.58-.23h4.88q.347 0 .576.23t.23.57v6.4q0 .34-.234.57t-.58.23h-4.88q-.346 0-.576-.23t-.23-.57M4 19.183v-3.366q0-.357.234-.587t.58-.23h4.88q.347 0 .576.23t.23.587v3.366q0 .358-.234.587q-.234.23-.58.23h-4.88q-.346 0-.576-.23T4 19.183M5 11h4.5V5H5zm9.5 8H19v-6h-4.5zm0-11H19V5h-4.5zM5 19h4.5v-3H5zm4.5-3" />
+
                 </svg>
+
                 Panel
+
             </a>
 
-            <a routerLink="/ingresos" class="flex items-center gap-3 px-6 py-3 hover:bg-gray-800 cursor-pointer">
+
+            <a routerLink="/ingresos"
+                class="flex items-center gap-3 px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200">
+
                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
+
                     <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                         stroke-width="1">
+
                         <path d="M9.5 3.5h4v4" />
+
                         <path d="M13.5 3.5L7.85 9.15a.5.5 0 0 1-.7 0l-2.3-2.3a.5.5 0 0 0-.7 0L.5 10.5" />
+
                     </g>
+
                 </svg>
+
                 Ingresos
+
             </a>
 
-            <a routerLink="/gastos" class="flex items-center gap-3 px-6 py-3 hover:bg-gray-800 cursor-pointer">
+
+            <a routerLink="/gastos"
+                class="flex items-center gap-3 px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200">
+
                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
+
                     <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                         stroke-width="1">
+
                         <path d="M9.5 10.5h4v-4" />
+
                         <path d="M13.5 10.5L7.85 4.85a.5.5 0 0 0-.7 0l-2.3 2.3a.5.5 0 0 1-.7 0L.5 3.5" />
+
                     </g>
+
                 </svg>
+
                 Gastos
+
             </a>
 
-            <a routerLink="/categorias" class="flex items-center gap-3 px-6 py-3 hover:bg-gray-800 cursor-pointer">
+
+            <a routerLink="/categorias"
+                class="flex items-center gap-3 px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200">
+
                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+
                     <path fill="currentColor"
                         d="m1 9.5l.826-3.717A1 1 0 0 1 2.802 5H13V4H7.125A1.125 1.125 0 0 1 6 2.875V2H1zm.247 3.5h11.95l1.556-7H2.803zM13 14H1a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.25a.75.75 0 0 1 .75.75v1.125c0 .069.056.125.125.125H13a1 1 0 0 1 1 1v1h.753a1 1 0 0 1 .977 1.217l-1.556 7a1 1 0 0 1-.976.783z" />
+
                 </svg>
+
                 Categorias
+
             </a>
 
-            <!-- <a class="flex items-center gap-3 px-6 py-3 hover:bg-gray-800 cursor-pointer">
-                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-                    <g fill="currentColor">
-                        <path
-                            d="M15.84 19.345h.07c1.5.04 2.7 1.26 2.7 2.76c0 1.28-.87 2.35-2.05 2.67v1.12c0 .4-.32.72-.72.72s-.72-.32-.72-.72v-1.12a2.77 2.77 0 0 1-2.05-2.67c0-.4.32-.72.72-.72s.72.32.72.72c0 .74.59 1.33 1.32 1.33s1.33-.6 1.33-1.33s-.6-1.33-1.33-1.33h-.07a2.765 2.765 0 0 1-2.69-2.76c0-1.28.87-2.35 2.05-2.67v-1.12c0-.4.32-.72.72-.72s.72.32.72.72v1.12c1.18.32 2.05 1.39 2.05 2.67c0 .4-.32.72-.72.72s-.72-.32-.72-.72c0-.73-.6-1.33-1.33-1.33s-1.33.6-1.33 1.33s.6 1.33 1.33 1.33" />
-                        <path
-                            d="m10.532 5.1l2.786 3.26l-.301.336C7.283 9.982 3 15.103 3 21.225c0 5.382 4.368 9.75 9.75 9.75h6.17c5.382 0 9.75-4.367 9.75-9.749c.01-6.123-4.273-11.244-10.007-12.53a1.1 1.1 0 0 0-.11-.615l2.37-2.713l.153-.236a1.956 1.956 0 0 0-2.892-2.423l-.843-1a2.02 2.02 0 0 0-3.008-.005l-.883.986a1.96 1.96 0 0 0-2.918 2.41m3.799 1.385l-1.696-1.96a1.98 1.98 0 0 0 2.365-.5l.8-1.038l.888 1.052a1.97 1.97 0 0 0 2.3.513L17.3 6.485zM5 21.225c0-5.988 4.852-10.84 10.84-10.84s10.84 4.852 10.83 10.838v.002a7.753 7.753 0 0 1-7.75 7.75h-6.17A7.753 7.753 0 0 1 5 21.225" />
-                    </g>
-                </svg>
-                Fuentes de ingresos
-            </a> -->
 
-            <a routerLink="/ajustes" class="flex items-center gap-3 px-6 py-3 hover:bg-gray-800 cursor-pointer">
+            <a routerLink="/ajustes"
+                class="flex items-center gap-3 px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200">
+
                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
                     <g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd">
+
                         <path
                             d="M12 8.25a3.75 3.75 0 1 0 0 7.5a3.75 3.75 0 0 0 0-7.5M9.75 12a2.25 2.25 0 1 1 4.5 0a2.25 2.25 0 0 1-4.5 0" />
+
                         <path
                             d="M11.975 1.25c-.445 0-.816 0-1.12.02a2.8 2.8 0 0 0-.907.19a2.75 2.75 0 0 0-1.489 1.488c-.145.35-.184.72-.2 1.122a.87.87 0 0 1-.415.731a.87.87 0 0 1-.841-.005c-.356-.188-.696-.339-1.072-.389a2.75 2.75 0 0 0-2.033.545a2.8 2.8 0 0 0-.617.691c-.17.254-.356.575-.578.96l-.025.044c-.223.385-.408.706-.542.98c-.14.286-.25.568-.29.88a2.75 2.75 0 0 0 .544 2.033c.231.301.532.52.872.734a.87.87 0 0 1 .426.726a.87.87 0 0 1-.426.726c-.34.214-.64.433-.872.734a2.75 2.75 0 0 0-.545 2.033c.041.312.15.594.29.88c.135.274.32.595.543.98l.025.044c.222.385.408.706.578.96c.177.263.367.5.617.69a2.75 2.75 0 0 0 2.033.546c.376-.05.716-.2 1.072-.389a.87.87 0 0 1 .84-.005a.86.86 0 0 1 .417.731c.015.402.054.772.2 1.122a2.75 2.75 0 0 0 1.488 1.489c.29.12.59.167.907.188c.304.021.675.021 1.12.021h.05c.445 0 .816 0 1.12-.02c.318-.022.617-.069.907-.19a2.75 2.75 0 0 0 1.489-1.488c.145-.35.184-.72.2-1.122a.87.87 0 0 1 .415-.732a.87.87 0 0 1 .841.006c.356.188.696.339 1.072.388a2.75 2.75 0 0 0 2.033-.544c.25-.192.44-.428.617-.691c.17-.254.356-.575.578-.96l.025-.044c.223-.385.408-.706.542-.98c.14-.286.25-.569.29-.88a2.75 2.75 0 0 0-.544-2.033c-.231-.301-.532-.52-.872-.734a.87.87 0 0 1-.426-.726c0-.278.152-.554.426-.726c.34-.214.64-.433.872-.734a2.75 2.75 0 0 0 .545-2.033a2.8 2.8 0 0 0-.29-.88a18 18 0 0 0-.543-.98l-.025-.044a18 18 0 0 0-.578-.96a2.8 2.8 0 0 0-.617-.69a2.75 2.75 0 0 0-2.033-.546c-.376.05-.716.2-1.072.389a.87.87 0 0 1-.84.005a.87.87 0 0 1-.417-.731c-.015-.402-.054-.772-.2-1.122a2.75 2.75 0 0 0-1.488-1.489c-.29-.12-.59-.167-.907-.188c-.304-.021-.675-.021-1.12-.021zm-1.453 1.595c.077-.032.194-.061.435-.078c.247-.017.567-.017 1.043-.017s.796 0 1.043.017c.241.017.358.046.435.078c.307.127.55.37.677.677c.04.096.073.247.086.604c.03.792.439 1.555 1.165 1.974s1.591.392 2.292.022c.316-.167.463-.214.567-.227a1.25 1.25 0 0 1 .924.247c.066.051.15.138.285.338c.139.206.299.483.537.895s.397.69.506.912c.107.217.14.333.15.416a1.25 1.25 0 0 1-.247.924c-.064.083-.178.187-.48.377c-.672.422-1.128 1.158-1.128 1.996s.456 1.574 1.128 1.996c.302.19.416.294.48.377c.202.263.29.595.247.924c-.01.083-.044.2-.15.416c-.109.223-.268.5-.506.912s-.399.689-.537.895c-.135.2-.219.287-.285.338a1.25 1.25 0 0 1-.924.247c-.104-.013-.25-.06-.567-.227c-.7-.37-1.566-.398-2.292.021s-1.135 1.183-1.165 1.975c-.013.357-.046.508-.086.604a1.25 1.25 0 0 1-.677.677c-.077.032-.194.061-.435.078c-.247.017-.567.017-1.043.017s-.796 0-1.043-.017c-.241-.017-.358-.046-.435-.078a1.25 1.25 0 0 1-.677-.677c-.04-.096-.073-.247-.086-.604c-.03-.792-.439-1.555-1.165-1.974s-1.591-.392-2.292-.022c-.316.167-.463.214-.567.227a1.25 1.25 0 0 1-.924-.247c-.066-.051-.15-.138-.285-.338a17 17 0 0 1-.537-.895c-.238-.412-.397-.69-.506-.912c-.107-.217-.14-.333-.15-.416a1.25 1.25 0 0 1 .247-.924c.064-.083.178-.187.48-.377c.672-.422 1.128-1.158 1.128-1.996s-.456-1.574-1.128-1.996c-.302-.19-.416-.294-.48-.377a1.25 1.25 0 0 1-.247-.924c.01-.083.044-.2.15-.416c.109-.223.268-.5.506-.912s.399-.689.537-.895c.135-.2.219-.287.285-.338a1.25 1.25 0 0 1 .924-.247c.104.013.25.06.567.227c.7.37 1.566.398 2.292-.022c.726-.419 1.135-1.182 1.165-1.974c.013-.357.046-.508.086-.604c.127-.307.37-.55.677-.677" />
+
                     </g>
+
                 </svg>
+
                 Ajustes
+
             </a>
 
         </nav>
+
     </div>
 
+
     <!-- USER -->
-    <div class="border-t border-gray-800 p-4 flex items-center gap-3">
+
+    <div class="border-t border-gray-200 dark:border-gray-800 p-4 flex items-center gap-3">
 
         <div class="w-9 h-9 rounded-full flex items-center justify-center text-white bg-accent">
 
@@ -96,24 +143,34 @@
         </div>
 
         <div class="flex flex-col text-sm">
+
             <span>
                 {{ nombre }}
             </span>
-            <span class="text-gray-500">
+
+            <span class="text-gray-600 dark:text-gray-500">
                 {{ moneda || 'ARS' }}
             </span>
+
         </div>
 
-        <button (click)="logout()" class="ml-auto text-gray-500 hover:text-red-500 transition">
+        <button (click)="logout()" class="ml-auto text-gray-500 dark:text-gray-400 hover:text-red-500 transition">
 
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+
                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+
                     <path d="M23.992 6H6v36h18" />
+
                     <path d="m25 33l-9-9l9-9m17 8.992H16" />
+
                 </g>
+
             </svg>
 
         </button>
 
     </div>
+
 </aside>
+```
