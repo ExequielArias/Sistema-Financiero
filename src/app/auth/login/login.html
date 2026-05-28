@@ -1,28 +1,22 @@
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800">
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
 
-    <div class="w-[380px] p-10 rounded-2xl bg-white/5 backdrop-blur-lg border border-white/10 text-white shadow-xl">
+    <div
+        class="w-full max-w-[380px] p-6 md:p-10 rounded-2xl bg-white/5 backdrop-blur-lg border border-white/10 text-white shadow-xl">
 
-        <h1 class="text-2xl font-semibold text-center mb-6">
-            {{ title() }}
-        </h1>
+        <h1 class="text-2xl font-semibold text-center mb-6">{{ title() }}</h1>
 
         <!-- Tabs -->
         <div class="flex mb-6 border-b border-white/10">
-
-            <button class="flex-1 pb-2 text-sm transition" [ngClass]="mode() === 'login'
-        ? 'text-white border-b-2 border-sky-400'
-        : 'text-slate-400'" (click)="toggleMode()">
-
+            <button class="flex-1 pb-2 text-sm transition"
+                [ngClass]="mode() === 'login' ? 'text-white border-b-2 border-sky-400' : 'text-slate-400'"
+                (click)="toggleMode()">
                 Iniciar sesión
             </button>
-
-            <button class="flex-1 pb-2 text-sm transition" [ngClass]="mode() === 'register'
-        ? 'text-white border-b-2 border-sky-400'
-        : 'text-slate-400'" (click)="toggleMode()">
-
+            <button class="flex-1 pb-2 text-sm transition"
+                [ngClass]="mode() === 'register' ? 'text-white border-b-2 border-sky-400' : 'text-slate-400'"
+                (click)="toggleMode()">
                 Registrarse
             </button>
-
         </div>
 
         <!-- Error Message -->
@@ -32,111 +26,105 @@
 
         <!-- LOGIN -->
         <form *ngIf="mode() === 'login'" [formGroup]="loginForm" (ngSubmit)="login()" class="space-y-4">
-
             <div>
                 <label class="text-sm text-slate-300">Email</label>
                 <input type="email" formControlName="email" placeholder="correo@email.com"
                     class="w-full mt-1 p-2.5 rounded-lg bg-slate-800 border border-slate-700 focus:border-sky-400 focus:outline-none">
-
                 <p class="text-red-400 text-xs mt-1"
                     *ngIf="loginForm.controls.email.touched && loginForm.controls.email.invalid">
                     Email inválido
                 </p>
             </div>
-
             <div>
                 <label class="text-sm text-slate-300">Contraseña</label>
                 <div class="relative">
-                    <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="••••••••"
+                    <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                        placeholder="••••••••"
                         class="w-full mt-1 p-2.5 rounded-lg bg-slate-800 border border-slate-700 focus:border-sky-400 focus:outline-none pr-10">
-
-                    <button type="button" (click)="togglePassword()" 
+                    <button type="button" (click)="togglePassword()"
                         class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-200">
-                        <svg *ngIf="!showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <svg *ngIf="!showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                         </svg>
-                        <svg *ngIf="showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                        <svg *ngIf="showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
                         </svg>
                     </button>
                 </div>
-
                 <p class="text-red-400 text-xs mt-1"
                     *ngIf="loginForm.controls.password.touched && loginForm.controls.password.invalid">
                     La contraseña es obligatoria
                 </p>
             </div>
-
             <button type="submit" [disabled]="loginForm.invalid || loading()"
                 class="w-full mt-2 py-2.5 rounded-lg font-semibold bg-sky-400 text-black hover:bg-sky-300 transition disabled:opacity-50">
-
                 <span *ngIf="!loading()">Ingresar</span>
                 <span *ngIf="loading()">Cargando...</span>
             </button>
-
         </form>
 
         <!-- REGISTER -->
         <form *ngIf="mode() === 'register'" [formGroup]="registerForm" (ngSubmit)="register()" class="space-y-4">
-
             <div>
                 <label class="text-sm text-slate-300">Nombre</label>
                 <input type="text" formControlName="name"
                     class="w-full mt-1 p-2.5 rounded-lg bg-slate-800 border border-slate-700 focus:border-sky-400 focus:outline-none">
-
                 <p class="text-red-400 text-xs mt-1"
                     *ngIf="registerForm.controls.name.touched && registerForm.controls.name.invalid">
                     El nombre es obligatorio
                 </p>
             </div>
-
             <div>
                 <label class="text-sm text-slate-300">Email</label>
                 <input type="email" formControlName="email"
                     class="w-full mt-1 p-2.5 rounded-lg bg-slate-800 border border-slate-700 focus:border-sky-400 focus:outline-none">
-
                 <p class="text-red-400 text-xs mt-1"
                     *ngIf="registerForm.controls.email.touched && registerForm.controls.email.invalid">
                     Email inválido
                 </p>
             </div>
-
             <div>
                 <label class="text-sm text-slate-300">Contraseña</label>
                 <div class="relative">
                     <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
                         class="w-full mt-1 p-2.5 rounded-lg bg-slate-800 border border-slate-700 focus:border-sky-400 focus:outline-none pr-10">
-
-                    <button type="button" (click)="togglePassword()" 
+                    <button type="button" (click)="togglePassword()"
                         class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-200">
-                        <svg *ngIf="!showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <svg *ngIf="!showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                         </svg>
-                        <svg *ngIf="showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                        <svg *ngIf="showPassword()" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
                         </svg>
                     </button>
                 </div>
-
                 <p class="text-red-400 text-xs mt-1"
                     *ngIf="registerForm.controls.password.touched && registerForm.controls.password.invalid">
                     La contraseña debe tener al menos 6 caracteres
                 </p>
             </div>
-
             <button type="submit" [disabled]="registerForm.invalid || loading()"
                 class="w-full py-2.5 rounded-lg font-semibold bg-sky-400 text-black hover:bg-sky-300 transition disabled:opacity-50">
-
                 <span *ngIf="!loading()">Crear cuenta</span>
                 <span *ngIf="loading()">Cargando...</span>
             </button>
-
         </form>
 
         <p class="text-xs text-slate-400 text-center mt-6">
-            ¿Ya tienes cuenta? <button (click)="toggleMode()" class="text-sky-400 hover:underline">Inicia sesión</button>
+            ¿Ya tienes cuenta?
+            <button (click)="toggleMode()" class="text-sky-400 hover:underline">Inicia sesión</button>
         </p>
 
     </div>
