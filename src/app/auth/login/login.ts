@@ -78,18 +78,53 @@ export class Login implements OnInit, OnDestroy {
 
   async register() {
     if (this.registerForm.invalid) return;
-
     this.loading.set(true);
     this.errorMessage.set('');
-
     try {
       const { email, password, name } = this.registerForm.value;
-      await this.authService.signUp(email!, password!, name || undefined);
-      this.errorMessage.set('Usuario registrado. Revisa tu email para verificar la cuenta.');
+      await this.authService.signUp(
+        email!,
+        password!,
+        name || undefined
+      );
+      this.errorMessage.set(
+        'Usuario registrado correctamente. Revisa tu email para verificar la cuenta.'
+      );
       this.mode.set('login');
       this.registerForm.reset();
     } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error al registrarse');
+      console.error('Error en registro:', error);
+      if (
+        error?.message?.includes('User already registered') ||
+        error?.message?.includes('already registered')
+      ) {
+        this.errorMessage.set(
+          'Este correo electrónico ya está registrado.'
+        );
+      } else if (
+        error?.message?.includes('Password should be at least')
+      ) {
+        this.errorMessage.set(
+          'La contraseña debe tener al menos 6 caracteres.'
+        );
+      } else if (
+        error?.message?.includes('Invalid email')
+      ) {
+        this.errorMessage.set(
+          'El correo electrónico no es válido.'
+        );
+      } else if (
+        error?.message?.includes('signup') ||
+        error?.message?.includes('Database error')
+      ) {
+        this.errorMessage.set(
+          'Hubo un problema al crear la cuenta. Intenta nuevamente.'
+        );
+      } else {
+        this.errorMessage.set(
+          error?.message || 'Error al registrarse'
+        );
+      }
     } finally {
       this.loading.set(false);
     }

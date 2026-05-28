@@ -109,13 +109,19 @@ export class SupabaseService {
     }
 
     async signUp(email: string, password: string, options?: any) {
+
         const { data, error } = await this.supabase.auth.signUp({
             email,
             password,
             options
         });
 
-        if (error) throw error;
+        if (error) {
+            console.error('SUPABASE SIGNUP ERROR:', error);
+            throw error;
+        }
+
+        console.log('SUPABASE SIGNUP OK:', data);
 
         return data;
     }
