@@ -57,19 +57,15 @@ export class AuthService {
 
     async signUp(email: string, password: string, name?: string) {
         try {
-            const data = await this.supabaseService.signUp(
+            return await this.supabaseService.signUp(
                 email,
                 password,
-                name ? { data: { name } } : undefined
+                {
+                    data: {
+                        name: name || 'Usuario'
+                    }
+                }
             );
-            const user = data.user;
-            if (user) {
-                await this.supabaseService.insert('usuarios', {
-                    id: user.id,
-                    nombre_usuario: name || 'Usuario'
-                });
-            }
-            return data;
         } catch (error) {
             throw error;
         }

@@ -47,7 +47,7 @@ export class UsuarioService implements OnDestroy {
                 { id: userId }
             );
 
-            const perfil = usuarios?.[0] || await this.createUsuarioPerfil(userId, 'Usuario');
+            const perfil = usuarios?.[0] || null;
             this.usuarioPerfilSubject.next(perfil);
 
             return perfil;
@@ -67,7 +67,7 @@ export class UsuarioService implements OnDestroy {
             { id: userId }
         );
 
-        const perfilActualizado = result?.[0] || await this.createUsuarioPerfil(userId, nombre);
+        const perfilActualizado = result?.[0] || null;
         this.usuarioPerfilSubject.next(perfilActualizado);
 
         return perfilActualizado;
@@ -76,15 +76,5 @@ export class UsuarioService implements OnDestroy {
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
-    }
-
-    private async createUsuarioPerfil(userId: string, nombre: string): Promise<UsuarioPerfil> {
-        const nuevoUsuario: UsuarioPerfil = {
-            id: userId,
-            nombre_usuario: nombre
-        };
-
-        const insertResult = await this.supabaseService.insert<UsuarioPerfil>('usuarios', nuevoUsuario);
-        return insertResult?.[0] || nuevoUsuario;
     }
 }
