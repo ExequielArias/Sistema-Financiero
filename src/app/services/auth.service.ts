@@ -21,20 +21,8 @@ export class AuthService {
     }
 
     private async initializeAuth() {
-        try {
-            const user = await this.supabaseService.getCurrentUser();
-
-            if (user) {
-                this.userSubject.next({
-                    id: user.id,
-                    email: user.email!,
-                    name: user.user_metadata?.['name']
-                });
-            }
-        } catch {
-            this.userSubject.next(null);
-        }
-
+        // IMPORTANTE: registrar el listener PRIMERO, antes de cualquier await,
+        // para no perder el evento INITIAL_SESSION que Supabase emite al registrarse.
         this.supabaseService.onAuthStateChange((event, session) => {
             if (session?.user) {
                 this.userSubject.next({
@@ -42,10 +30,29 @@ export class AuthService {
                     email: session.user.email!,
                     name: session.user.user_metadata?.['name']
                 });
-            } else {
+            } else if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
                 this.userSubject.next(null);
             }
         });
+
+        // Verificar sesión actual como fallback por si el evento ya se disparó
+        // antes de que el listener estuviera listo (ej: recarga de página rápida).
+        try {
+            const user = await this.supabaseService.getCurrentUser();
+            if (user && !this.userSubject.value) {
+                this.userSubject.next({
+                    id: user.id,
+                    email: user.email!,
+                    name: user.user_metadata?.['name']
+                });
+            } else if (!user && this.userSubject.value === null) {
+                this.userSubject.next(null);
+            }
+        } catch {
+            if (!this.userSubject.value) {
+                this.userSubject.next(null);
+            }
+        }
     }
 
     async signUp(email: string, password: string, name?: string) {
@@ -55,18 +62,14 @@ export class AuthService {
                 password,
                 name ? { data: { name } } : undefined
             );
-
             const user = data.user;
-
             if (user) {
                 await this.supabaseService.insert('usuarios', {
                     id: user.id,
                     nombre_usuario: name || 'Usuario'
                 });
             }
-
             return data;
-
         } catch (error) {
             throw error;
         }
